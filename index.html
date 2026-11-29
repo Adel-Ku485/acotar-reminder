@@ -920,7 +920,7 @@ function checkBadges(silent){
 function badgeIcon(b,on,size){return '<span class="bdg'+(on?' on':'')+'" style="width:'+size+'px;height:'+size+'px">'+svg(BI[b.i],Math.round(size*.5),1.7)+'</span>'}
 function renderBadgeToast(t){var b=BADGES.filter(function(x){return x.id===t.id})[0];if(!b)return '';
  return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bt"><div class="in pop">'+badgeIcon(b,true,88)+'<div class="label">Nový odznak</div><h1 id="bt" style="font-size:26px;margin:0">'+esc(bnm(b).n)+'</h1><p style="margin:0;font-weight:600">'+esc(b.d)+'</p><p class="quip" style="margin:0">'+esc(bnm(b).l)+'</p><button class="btn solid" data-a="closeToast">Juchú</button></div></div>'}
-function renderPause(){var T=todayKey(),pz=pauseFor(S,T),h='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pzt" data-a="pauseClose"><div class="in pop" style="text-align:left;align-items:stretch">';
+function renderPause(){var T=todayKey(),pz=pauseFor(S,T),an=view.pauseShown?'':' pop';view.pauseShown=true;var h='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pzt" data-a="pauseClose"><div class="in'+an+'" style="text-align:left;align-items:stretch">';
  h+='<div class="label" style="text-align:center">Pauza</div>';
  if(pz){h+='<h1 id="pzt" style="font-size:24px;margin:0;text-align:center">Pauza do '+fmtDay(pz.to)+' 🌙</h1><p class="small" style="margin:0;text-align:center">'+(pz.goals==='all'?'Všetky ciele sú pozastavené.':'Pozastavené: '+esc(pz.goals.map(function(id){var g=goal(id);return g?(g.book||g.name):''}).filter(Boolean).join(', '))+'.')+'</p><button class="btn solid" data-a="pauseEnd">Som späť, ukončiť pauzu</button><button class="btn" data-a="pauseClose">Zavrieť</button></div></div>';return h}
  var sel=view.pauseSel||[],all=sel==='all',len=view.pauseLen||3,gl=activeGoals(S).filter(function(g){return !(g.mode==='list'&&!g.pace)});
@@ -1485,7 +1485,7 @@ document.addEventListener('click',function(ev){
   case 'setTheme':var fromU=view.toast&&view.toast.type==='unlock';S.theme=v;view.toast=null;commit();if(fromU)setTimeout(function(){launchConfetti('happy')},60);break;
   case 'closeToast':view.toast=null;render();break;
   case 'badgeOpen':view.badge=id;render();break;
-  case 'pauseOpen':view.pause=true;view.sheet=false;view.pauseSel=[];view.pauseLen=3;render();break;
+  case 'pauseOpen':view.pause=true;view.pauseShown=false;view.sheet=false;view.pauseSel=[];view.pauseLen=3;render();break;
   case 'pauseClose':if(el.tagName==='DIV'&&ev.target!==el)break;view.pause=false;render();break;
   case 'pauseToggle':if(v==='all'){view.pauseSel=view.pauseSel==='all'?[]:'all'}else{if(view.pauseSel==='all')view.pauseSel=[];var ix=view.pauseSel.indexOf(v);if(ix>=0)view.pauseSel.splice(ix,1);else view.pauseSel.push(v)}render();break;
   case 'pauseLen':view.pauseLen=+v;render();break;
