@@ -279,6 +279,8 @@ body{background-color:transparent}
 .ogroup.done .oopt{flex-wrap:wrap}.osum{display:block;font-size:12.5px;opacity:.75;font-weight:500}.oedit{font-size:12px;font-weight:700;color:var(--c,var(--o-accent));margin-left:8px}
 .okrow{justify-content:flex-end;gap:10px;align-items:flex-end}.okrow .okst{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.okrow .okst b{min-width:64px;text-align:center;font-size:14px;color:var(--o-text)}
 .ostepb.sm{width:34px;height:34px;font-size:16px}
+.pzrow{display:flex;align-items:center;gap:10px;padding:9px 0;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;color:var(--text);text-align:left;width:100%;cursor:pointer}
+.pzbox{width:22px;height:22px;border-radius:6px;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--onAccent);flex:none}.pzbox.on{background:var(--accent)}
 </style>
 </head>
 <body>
@@ -472,8 +474,11 @@ function normalize(s){
 }
 function isWeekly(g){return g.freq==='week'}
 function activeOn(g,k){return (!g.since||g.since<=k)&&(!g.until||k<=g.until)&&(!g.due||k<=g.due)}
+function pauseFor(S,k){var P=(S&&S.pauses)||[];for(var i=0;i<P.length;i++){var p=P[i];if(p.from<=k&&k<=p.to)return p}return null}
+function pausedGoal(S,g,k){var p=pauseFor(S,k);return !!p&&(p.goals==='all'||p.goals.indexOf(g.id)>=0)}
+function pausedFor(S,k){var w=wdOf(k);return S.goals.filter(function(g){return activeOn(g,k)&&!(g.mode==='list'&&!g.pace)&&(isWeekly(g)||g.days.indexOf(w)>=0)&&pausedGoal(S,g,k)})}
 function activeGoals(S){var t=todayKey();return S.goals.filter(function(g){return (!g.until||g.until>=t)&&(!g.due||g.due>=t)})}
-function goalsFor(S,k){var w=wdOf(k);return S.goals.filter(function(g){return activeOn(g,k)&&!(g.mode==='list'&&!g.pace)&&(isWeekly(g)||g.days.indexOf(w)>=0)})}
+function goalsFor(S,k){var w=wdOf(k);return S.goals.filter(function(g){return activeOn(g,k)&&!(g.mode==='list'&&!g.pace)&&(isWeekly(g)||g.days.indexOf(w)>=0)&&!pausedGoal(S,g,k)})}
 function freeLists(S,k){return S.goals.filter(function(g){return g.mode==='list'&&!g.pace&&activeOn(g,k)})}
 function daysDiff(a,b){return Math.round((dateOf(b)-dateOf(a))/864e5)}
 function listInfo(g,k){var it=g.items||[],T=it.length,before=0,today=0;it.forEach(function(x){if(x.done&&x.done<k)before++;else if(x.done===k)today++});var R=T-before,D=g.due?Math.max(1,daysDiff(k,g.due)+1):1,need=R>0?Math.ceil(R/D):0;return {total:T,before:before,today:today,doneAll:before+today,R:R,daysLeft:D,need:need}}
@@ -482,7 +487,7 @@ function gval(S,k,g){if(g.mode==='list')return listInfo(g,k).today;var e=entry(S
 function gdone(S,k,g){if(g.mode==='list'){var li=listInfo(g,k);return li.R===0||li.today>=li.need}var v=gval(S,k,g);return g.type==='count'?(+v||0)>=(g.min||g.target):!!v}
 function weekStart(k){return addDays(k,-wdOf(k))}
 function weekCount(S,g,k,through){var ws=weekStart(k),n=0;for(var i=0;i<7;i++){var d=addDays(ws,i);if(through&&d>through)break;if(!activeOn(g,d))continue;if(gdone(S,d,g))n++}return n}
-function weekTarget(g,k){var ws=weekStart(k),from=(g.since&&g.since>ws)?g.since:ws;return Math.max(1,Math.min(g.perWeek||1,7-wdOf(from)))}
+function weekTarget(g,k){var ws=weekStart(k),from=(g.since&&g.since>ws)?g.since:ws,SS=(typeof S!=='undefined')?S:null,av=0;for(var i=wdOf(from);i<7;i++){if(!(SS&&pausedGoal(SS,g,addDays(ws,i))))av++}if(!av)return 0;return Math.max(1,Math.min(g.perWeek||1,av))}
 function quitMisses(S,g,k){var ws=weekStart(k),n=0,t=todayKey();for(var i=0;i<7;i++){var d=addDays(ws,i);if(d>k)break;if(d>=t)break;if(!activeOn(g,d)||d<S.start||g.days.indexOf(wdOf(d))<0)continue;if(!gdone(S,d,g))n++}return n}
 function weekSum(S,g,k,through){var ws=weekStart(k),n=0;for(var i=0;i<7;i++){var d=addDays(ws,i);if(through&&d>through)break;if(!activeOn(g,d))continue;n+=(+gval(S,d,g)||0)}return n}
 function bookPage(S,g,before){var mx=g.startPage||0;for(var d in S.log){if(before&&d>=before)continue;var e=S.log[d].g&&S.log[d].g[g.id];if(e&&e.b===g.bookId&&(+e.p||0)>mx)mx=+e.p}return mx}
@@ -721,6 +726,7 @@ function renderToday(){
  var st=streak(S),h='';
  if(POWERS[t.id])h+='<div class="pbg">'+powerBg(t.id)+'</div>';
  h+=header(greet());
+ if(isToday){var pzT=pauseFor(S,k);if(pzT){var pzN=pzT.goals==='all'?'Všetky ciele sú pozastavené':(pzT.goals.map(function(id){var g=goal(id);return g?(g.book||g.name):''}).filter(Boolean).join(', ')+(pzT.goals.length>1?' sú pozastavené':' je pozastavené'));h+='<div class="card row" style="gap:12px;margin-bottom:12px;border:1.5px solid var(--accent)"><span style="font-size:26px">🌙</span><span class="grow"><span class="gname" style="font-size:15px">Pauza '+(pzT.to===k?'dnes':'do '+fmtDay(pzT.to))+'</span><span class="gsub">'+esc(pzN)+(pzT.goals==='all'?' · séria je zmrazená':' · sériu ti nepokazia')+'</span></span><button class="pill" style="white-space:nowrap" data-a="pauseEnd">Som späť</button></div>'}}
  var mo=isToday?motd(k):'';if(mo)h+='<p class="motd">'+esc(mo)+'</p>';
  h+='<div class="stack">';
  if(!isToday&&view.fill)h+='<div class="ebar"><span class="eic">'+svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>',18,2)+'</span><div class="grow" style="min-width:0"><div class="et">Dopĺňaš včerajšok</div><div class="gsub" style="line-height:1.35">'+WD[wdOf(k)]+'&nbsp;'+fmtDay(k).replace(/ /g,'&nbsp;')+' · keď odškrtneš všetko, séria je zachránená.</div></div><button class="ebk" data-a="backToday">Späť ›</button></div>';
@@ -741,8 +747,10 @@ function renderToday(){
  var gs=goalsFor(S,k);
  h+='<div class="row" style="justify-content:space-between;margin-top:4px"><h2>'+(isToday?'Dnešné ciele':'Ciele')+'</h2><span class="small">'+WD[wdOf(k)]+' '+fmtDay(k)+'</span></div>';
  if(!activeGoals(S).length)h+='<div class="card stack" style="text-align:center;padding:22px;align-items:center"><span class="gname">Zatiaľ žiadne ciele</span><span class="small">Vyber si 1 až 3 a ideme na to.</span><button class="btn solid" data-a="onbStart" data-v="2">Vybrať ciele</button></div>';
- else if(!gs.length&&!freeLists(S,k).length)h+='<div class="card small" style="text-align:center;padding:20px">Dnes nemáš naplánované nič. Oddych je tiež tréning.</div>';
+ var pzG=pausedFor(S,k);
+ if(activeGoals(S).length&&!gs.length&&!freeLists(S,k).length&&!pzG.length)h+='<div class="card small" style="text-align:center;padding:20px">Dnes nemáš naplánované nič. Oddych je tiež tréning.</div>';
  gs.forEach(function(g){h+=renderGoal(g,k,t)});
+ pzG.forEach(function(g){h+='<div class="card row" style="opacity:.55;gap:12px"><span class="grow"><span class="gname">'+catIcon(g)+esc(g.book||g.name)+'</span><span class="gsub">Pauza 🌙 · uzdrav sa, cieľ počká</span></span></div>'});
  freeLists(S,k).forEach(function(g){h+=renderList(g,k)});
  h+='<p class="quip">'+esc(quip(gs,k,t))+'</p>';
  h+='</div>';
@@ -769,9 +777,9 @@ function renderCal(){
  for(var d=1;d<=days;d++){
   var k=y+'-'+pad(m+1)+'-'+pad(d),st=status(S,k),en=entry(S,k),em='';
   for(var gid in en.g){if(en.g[gid].e){em=en.g[gid].e;break}}
-  h+='<button class="cday '+st+(view.calSel===k?' sel':'')+'" data-a="calSel" data-v="'+k+'" aria-label="'+d+'. '+MONTHS[m]+': '+({done:'splnené',forgiven:'odpustené',partial:'čiastočne',missed:'nesplnené',none:'bez cieľov',future:'',before:''}[st])+'"><span>'+d+'</span>'+(em?'<small>'+em+'</small>':'')+'</button>';
+  h+='<button class="cday '+st+(view.calSel===k?' sel':'')+'" data-a="calSel" data-v="'+k+'" aria-label="'+d+'. '+MONTHS[m]+': '+({done:'splnené',forgiven:'odpustené',partial:'čiastočne',missed:'nesplnené',none:'bez cieľov',future:'',before:''}[st])+'"><span>'+d+'</span>'+(em?'<small>'+em+'</small>':(pauseFor(S,k)?'<small>🌙</small>':''))+'</button>';
  }
- h+='</div><div class="row small" style="margin-top:12px;gap:14px;flex-wrap:wrap"><span><span class="dot done" style="display:inline-flex;width:12px;height:12px;vertical-align:middle"></span> splnené</span><span><span class="dot partial" style="display:inline-flex;width:12px;height:12px;vertical-align:middle"></span> čiastočne</span><span><span class="dot forgiven" style="display:inline-flex;width:12px;height:12px;vertical-align:middle"></span> odpustené</span></div></div>';
+ h+='</div><div class="row small" style="margin-top:12px;gap:14px;flex-wrap:wrap"><span><span class="dot done" style="display:inline-flex;width:12px;height:12px;vertical-align:middle"></span> splnené</span><span><span class="dot partial" style="display:inline-flex;width:12px;height:12px;vertical-align:middle"></span> čiastočne</span><span><span class="dot forgiven" style="display:inline-flex;width:12px;height:12px;vertical-align:middle"></span> odpustené</span><span>🌙 pauza</span></div></div>';
  if(view.calSel){
   var k2=view.calSel,gs=goalsFor(S,k2),e2=entry(S,k2);
   h+='<div class="card stack" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h2>'+WD[wdOf(k2)]+' '+fmtDay(k2)+'</h2>'+(k2<=todayKey()&&k2>=S.start?'<button class="btn" data-a="editDay" data-v="'+k2+'">Upraviť deň</button>':'')+'</div>';
@@ -818,7 +826,8 @@ function wrapStats(S,to){
  var pages=0,books=0;S.goals.forEach(function(g){if(modeOf(g)==='book'){var p=bookRead(S,g);if(p>0){pages+=p;books++}}});
  var proj=S.goals.filter(function(g){return g.mode==='list'&&(g.items||[]).length&&(g.items||[]).every(function(x){return x.done})});
  var quit=null;S.goals.forEach(function(g){if(modeOf(g)==='quit'&&per[g.id]&&(!quit||per[g.id]>quit.n))quit={g:g,n:per[g.id]}});
- return {streak:Math.max(S.best||0,maxRun),days:days,done:done,best:best,bw:bw,br:br,hard:hard&&hard.r<1?hard:null,pages:pages,books:books,proj:proj,quit:quit};
+ var pz=0;for(var k3=from;k3<=to;k3=addDays(k3,1)){if(pauseFor(S,k3))pz++}
+ return {pauseDays:pz,streak:Math.max(S.best||0,maxRun),days:days,done:done,best:best,bw:bw,br:br,hard:hard&&hard.r<1?hard:null,pages:pages,books:books,proj:proj,quit:quit};
 }
 function wrapSlides(reason){
  var t=themeById(S.theme),nm=S.name||'',st=wrapStats(S,reason.to),sl=[];
@@ -833,6 +842,7 @@ function wrapSlides(reason){
  if(st.pages)sl.push({h:'<div class="wk">Čítanie</div><div class="wn">'+st.pages+'</div><div class="wl">'+plural(st.pages,'prečítaná strana','prečítané strany','prečítaných strán')+(st.books>1?' v '+st.books+' knihách':'')+'. Knižnica vo Velarise by bola hrdá.'+(function(){var bb=(S.read||[]).filter(function(r){return r.r}).sort(function(x,y){return y.r-x.r})[0];return bb?'<br>Najlepšia: '+esc(bb.t)+' '+'★★★★★'.slice(0,bb.r):''})()+'</div>'});
  if(st.proj.length)sl.push({h:'<div class="wk">Dokončené projekty</div><div class="ws">'+st.proj.map(function(g){return esc(g.name)}).join('<br>')+'</div><div class="wl">Všetky body odškrtnuté. Do posledného.</div>'});
  if(st.quit)sl.push({h:'<div class="wk">'+esc(st.quit.g.name)+'</div><div class="wn">'+st.quit.n+'</div><div class="wl">'+plural(st.quit.n,'deň','dni','dní')+' si to zvládla. Amren prikyvuje.</div>'});
+ if(st.pauseDays)sl.push({h:'<div class="wk">Pauza</div><div class="wn">'+st.pauseDays+'</div><div class="wl">'+plural(st.pauseDays,'deň','dni','dní')+' pauzy. Aj oddych patrí k ceste.</div>'});
  if(st.bw>=0)sl.push({h:'<div class="wk">Tvoj najlepší deň</div><div class="ws">'+WD[st.bw].charAt(0).toUpperCase()+WD[st.bw].slice(1)+'</div><div class="wl">Vtedy si splnila '+Math.round(st.br*100)+' % dní. '+(st.bw>=5?'Víkendová hrdinka.':st.bw===0?'Pondelky sa ťa boja.':'Uprostred týždňa nezastaviteľná.')+'</div>'});
  if(st.hard)sl.push({h:'<div class="wk">Najťažší deň</div><div class="ws">'+fmtDay(st.hard.k)+'</div><div class="wl">'+(st.hard.ok?'Len '+st.hard.ok+' z '+st.hard.n+' cieľov.':'Ani jeden cieľ.')+' A predsa si sa na druhý deň vrátila. To je to podstatné.</div>'});
  var un=ACOTAR.filter(function(c){return S.unlocked.indexOf(c.id)>=0});
@@ -897,6 +907,16 @@ function checkBadges(silent){
 function badgeIcon(b,on,size){return '<span class="bdg'+(on?' on':'')+'" style="width:'+size+'px;height:'+size+'px">'+svg(BI[b.i],Math.round(size*.5),1.7)+'</span>'}
 function renderBadgeToast(t){var b=BADGES.filter(function(x){return x.id===t.id})[0];if(!b)return '';
  return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bt"><div class="in pop">'+badgeIcon(b,true,88)+'<div class="label">Nový odznak</div><h1 id="bt" style="font-size:26px;margin:0">'+esc(bnm(b).n)+'</h1><p style="margin:0;font-weight:600">'+esc(b.d)+'</p><p class="quip" style="margin:0">'+esc(bnm(b).l)+'</p><button class="btn solid" data-a="closeToast">Juchú</button></div></div>'}
+function renderPause(){var T=todayKey(),pz=pauseFor(S,T),h='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pzt" data-a="pauseClose"><div class="in pop" style="text-align:left;align-items:stretch">';
+ h+='<div class="label" style="text-align:center">Pauza</div>';
+ if(pz){h+='<h1 id="pzt" style="font-size:24px;margin:0;text-align:center">Pauza do '+fmtDay(pz.to)+' 🌙</h1><p class="small" style="margin:0;text-align:center">'+(pz.goals==='all'?'Všetky ciele sú pozastavené.':'Pozastavené: '+esc(pz.goals.map(function(id){var g=goal(id);return g?(g.book||g.name):''}).filter(Boolean).join(', '))+'.')+'</p><button class="btn solid" data-a="pauseEnd">Som späť, ukončiť pauzu</button><button class="btn" data-a="pauseClose">Zavrieť</button></div></div>';return h}
+ var sel=view.pauseSel||[],all=sel==='all',len=view.pauseLen||3,gl=activeGoals(S).filter(function(g){return !(g.mode==='list'&&!g.pace)});
+ h+='<h1 id="pzt" style="font-size:24px;margin:0;text-align:center">Daj si pauzu 🌙</h1><p class="quip" style="margin:0;text-align:center">Aj Feyre sa musela vyležať. Ciele počkajú.</p><div class="small" style="margin-top:6px;font-weight:700">Čo pauzuješ?</div>';
+ function cb(on,lab,v){return '<button class="pzrow" data-a="pauseToggle" data-v="'+v+'" aria-pressed="'+on+'"><span class="pzbox'+(on?' on':'')+'">'+(on?svg(CHECK,13,3.2):'')+'</span>'+lab+'</button>'}
+ h+=cb(all,'Všetky ciele','all');gl.forEach(function(g){h+=cb(all||sel.indexOf(g.id)>=0,esc(g.book||g.name),g.id)});
+ h+='<div class="small" style="margin-top:10px;font-weight:700">Do kedy?</div><div class="seg" style="margin:4px 0 0">'+[[1,'Dnes'],[3,'3 dni'],[7,'Týždeň']].map(function(o){return '<button class="'+(len===o[0]?'on':'')+'" data-a="pauseLen" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
+ h+='<p class="small" style="margin:6px 0 0">'+(all?'Séria sa zmrazí: nepokazí sa, ale ani nerastie.':'Pozastavené ciele ti nepokazia sériu, ostatné bežia ďalej.')+' Odpustenia sa nemíňajú. Najviac 7 dní naraz, zapnúť sa dá len odo dneška.</p>';
+ var ok=all||sel.length;h+='<button class="btn solid" style="margin-top:8px'+(ok?'':';opacity:.5')+'" data-a="pauseStart"'+(ok?'':' disabled')+'>Zapnúť pauzu</button><button class="btn" data-a="pauseClose">Zrušiť</button></div></div>';return h}
 function renderTokInfo(){var tk=tokens(S),td=totalDone(S),nx=7-td%7;
  return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ti" data-a="tokClose"><div class="in pop"><span style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft,rgba(127,127,127,.12));color:var(--accent)">'+svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',34,2)+'</span><div class="label">Odpustenie</div><h1 id="ti" style="font-size:24px;margin:0">Máš '+tk+' v zálohe</h1><p style="margin:0;line-height:1.5">Odpustenie zachráni sériu, keď jeden deň nevyjde. Jedno máš hneď na štarte a za každých 7 splnených dní pribudne ďalšie. Naraz môžeš mať najviac 2.</p><p class="small" style="margin:0">'+(tk>=2?'Záloha je plná.':'Ďalšie pribudne o '+nx+' '+plural(nx,'splnený deň','splnené dni','splnených dní')+'.')+'</p><button class="btn" data-a="tokClose">Rozumiem</button></div></div>'}
 function renderBadgeInfo(){var b=BADGES.filter(function(x){return x.id===view.badge})[0];if(!b)return '';var d=badgeData(),on=S.badges&&S.badges[b.id],cur=Math.min(d[b.k]||0,b.t);
@@ -1006,6 +1026,7 @@ function renderOverlay(){
  if(view.toast&&view.toast.type==='badge')h+=renderBadgeToast(view.toast);
  if(view.badge)h+=renderBadgeInfo();
  if(view.tokInfo)h+=renderTokInfo();
+ if(view.pause)h+=renderPause();
  if(view.toast&&view.toast.type==='phase')h+=renderPhaseToast();
  if(view.toast&&view.toast.type==='unlock'){
   var t=themeById(view.toast.id);
@@ -1039,6 +1060,7 @@ function renderSettings(){
  [['done','Hotové návyky'],['quit','Ukončené']].forEach(function(sec){var list=S.goals.filter(function(g){return g.ended&&g.ended.how===sec[0]});if(!list.length)return;h+='<h2 style="margin-top:8px">'+sec[1]+'</h2>';list.forEach(function(g){var st=goalStats(g);h+='<div class="card row" style="gap:8px"><div class="grow"><span class="gname">'+catIcon(g)+esc(g.name)+' '+starTxt(g.ended.rating)+'</span><span class="gsub">'+st.done+' '+plural(st.done,'splnený deň','splnené dni','splnených dní')+' · ukončené '+fmtDay(g.ended.date)+'</span>'+(g.ended.note?'<span class="gsub" style="font-style:italic">„'+esc(g.ended.note)+'“</span>':'')+(g.ended.rating?'':'<button class="obtn-link" style="padding-left:0;color:var(--accent)" data-a="rateLater" data-id="'+g.id+'">Ohodnotiť</button>')+'</div><button class="btn" data-a="restoreGoal" data-id="'+g.id+'">Obnoviť</button></div>'})});
  var ps=pushSt(),pv=!PUSH_URL?'čoskoro':ps.on?(ps.times||['16:00','20:30']).filter(Boolean).join(' · '):'vypnuté';
  h+='<div class="slb">Ďalšie</div><div class="card" style="padding:4px 14px">';
+ var pzA=pauseFor(S,todayKey());h+='<button class="srow" data-a="pauseOpen"><span style="font-size:19px;width:20px;text-align:center">🌙</span>Pauza<span class="sv">'+(pzA?'do '+fmtDay(pzA.to):'vypnutá')+'</span>'+chev+'</button>';
  h+='<button class="srow" data-a="sub" data-v="push">'+svg('<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>',20,2)+'Upozornenia<span class="sv">'+pv+'</span>'+chev+'</button>';
  h+='<button class="srow" data-a="sub" data-v="backup">'+svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',20,2)+'Záloha dát<span class="sv"'+(lb===null||lb>7?' style="color:var(--streak)"':'')+'>'+(lb===null?'zatiaľ žiadna':lb===0?'dnes':lb===1?'včera':'pred '+lb+' dňami')+'</span>'+chev+'</button>';
  h+='<button class="srow" data-a="howItWorks">'+svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',20,2)+'Ako appka funguje<span class="sv"></span>'+chev+'</button>';
@@ -1450,6 +1472,12 @@ document.addEventListener('click',function(ev){
   case 'setTheme':var fromU=view.toast&&view.toast.type==='unlock';S.theme=v;view.toast=null;commit();if(fromU)setTimeout(function(){launchConfetti('happy')},60);break;
   case 'closeToast':view.toast=null;render();break;
   case 'badgeOpen':view.badge=id;render();break;
+  case 'pauseOpen':view.pause=true;view.sheet=false;view.pauseSel=[];view.pauseLen=3;render();break;
+  case 'pauseClose':if(el.tagName==='DIV'&&ev.target!==el)break;view.pause=false;render();break;
+  case 'pauseToggle':if(v==='all'){view.pauseSel=view.pauseSel==='all'?[]:'all'}else{if(view.pauseSel==='all')view.pauseSel=[];var ix=view.pauseSel.indexOf(v);if(ix>=0)view.pauseSel.splice(ix,1);else view.pauseSel.push(v)}render();break;
+  case 'pauseLen':view.pauseLen=+v;render();break;
+  case 'pauseStart':(function(){var T=todayKey(),sel=view.pauseSel;if(!(sel==='all'||sel.length))return;S.pauses=S.pauses||[];S.pauses.push({from:T,to:addDays(T,(view.pauseLen||3)-1),goals:sel==='all'?'all':sel.slice()});view.pause=false;commit();showBanner('Pauza zapnutá 🌙','Uzdrav sa. Ciele počkajú.')})();break;
+  case 'pauseEnd':(function(){var T=todayKey(),pz=pauseFor(S,T);if(!pz)return;if(pz.from<T)pz.to=addDays(T,-1);else S.pauses.splice(S.pauses.indexOf(pz),1);view.pause=false;commit();showBanner('Vitaj späť! ✨','Ciele sa tešia. Ja tiež.')})();break;
   case 'tokInfo':view.tokInfo=true;render();break;
   case 'tokClose':if(el.tagName==='DIV'&&ev.target!==el)break;view.tokInfo=false;render();break;
   case 'badgeClose':if(el.tagName==='DIV'&&ev.target!==el)break;view.badge=null;render();break;
