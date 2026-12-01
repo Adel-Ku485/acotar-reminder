@@ -5,20 +5,24 @@ const VAPID_X = '_kajvUespC4hDitZsoNh8YmC7tzXLYy_OQrBlkPNPi0', VAPID_Y = 'S7tt10
 const SUBJECT = 'https://adel-ku485.github.io/acotar-reminder/';
 
 const LINES = {
-  spring: ['Ešte {n}. Tamlin by to vzdal. Ty nie.', 'Ešte {n}. Ruže sa pýtajú, či dnes ešte niečo bude.'],
-  summer: ['Ešte {n}. Tarquin čaká elegantne, ale čaká.', 'Ešte {n}. Aj more má príliv. Ty tiež môžeš.'],
-  autumn: ['Ešte {n}. Nebuď Beron.', 'Ešte {n}. Eris si už robí poznámky.'],
-  winter: ['Ešte {n}. Kallias by nepoľavil.', 'Ešte {n}. Zahrej sa splnením.'],
-  dawn:   ['Ešte {n}. Thesan verí v teba.', 'Ešte {n}. Deň ešte nekončí.'],
-  day:    ['Ešte {n}. Helion to prepočítal: stihneš to.', 'Ešte {n}. Slnko ešte nezapadlo.'],
-  night:  ['Ešte {n} a Cassian ťa pustí.', 'Ešte {n}. Hviezdy počkajú, ale nie dlho.'],
-  base:   ['Ešte {n}. Ide ti to.', 'Ešte {n}. Gauč počká.']
+  spring: ['Ešte {n}. Tamlin by to vzdal. Ty nie.', 'Ešte {n}. Ruže sa pýtajú, či dnes ešte niečo bude.', 'Ešte {n}. Lucien drží palce, hoci len jedným okom.', 'Ešte {n}. Aj ruža kvitne postupne. Ešte jeden lupienok.', 'Ešte {n}. Alis by ťa už postrčila. Ja len jemne pripomínam.', 'Ešte {n}. Jarný dvor nečaká, kým sa ti zachce.', 'Ešte {n}. Masky dole, ciele hore.', 'Ešte {n}. Na záhrade je ticho. Ideálne na dokončenie.'],
+  summer: ['Ešte {n}. Tarquin čaká elegantne, ale čaká.', 'Ešte {n}. Aj more má príliv. Ty tiež môžeš.', 'Ešte {n}. Adriata svieti. Ty môžeš tiež.', 'Ešte {n}. Vlna za vlnou, cieľ za cieľom.', 'Ešte {n}. Cresseida by si nedala pokoj, kým to nie je hotové.', 'Ešte {n}. Perla nevznikne bez trochy tlaku.', 'Ešte {n}. Letný dvor ťa nenaháňa. Len sa decentne pozerá.', 'Ešte {n}. Ponor sa do toho, voda je príjemná.'],
+  autumn: ['Ešte {n}. Nebuď Beron.', 'Ešte {n}. Eris si už robí poznámky.', 'Ešte {n}. Eris by stavil, že to nedáš. Prekvap ho.', 'Ešte {n}. Lucien by ti už podával ruku cez cieľovú čiaru.', 'Ešte {n}. Lístky padajú, výhovorky tiež.', 'Ešte {n}. Plamienok ešte horí. Prilož.', 'Ešte {n}. Jesenný dvor má farby. Daj tomu dňu aj tú poslednú.', 'Ešte {n}. Lucienova mama by sa na teba usmiala.'],
+  winter: ['Ešte {n}. Kallias by nepoľavil.', 'Ešte {n}. Zahrej sa splnením.', 'Ešte {n}. Viviane už tlieska v rukaviciach.', 'Ešte {n}. Sneh čaká, ty nie.', 'Ešte {n}. Kakao bude chutiť lepšie po splnení.', 'Ešte {n}. Ľad je pevný. Ty tiež.', 'Ešte {n}. Kallias ti už chystá deku na odmenu.', 'Ešte {n}. Kým zamrzne jazero, máš to hotové.'],
+  dawn:   ['Ešte {n}. Thesan verí v teba.', 'Ešte {n}. Deň ešte nekončí.', 'Ešte {n}. Aj úsvit prichádza po kúskoch.', 'Ešte {n}. Thesan by to vyliečil. Ty to dokončíš.', 'Ešte {n}. Obloha sa ešte farbí. Stihneš to.', 'Ešte {n}. Dvor úsvitu je trpezlivý. Ale nie nekonečne.', 'Ešte {n}. Malé svetlo, veľký rozdiel.', 'Ešte {n}. Nový začiatok môže byť aj o piatej poobede.'],
+  day:    ['Ešte {n}. Helion to prepočítal: stihneš to.', 'Ešte {n}. Slnko ešte nezapadlo.', 'Ešte {n}. Helion má na to vzorec. Ty máš vôľu.', 'Ešte {n}. Knižnica počká, ciele nie.', 'Ešte {n}. Za svetla sa to robí najlepšie.', 'Ešte {n}. Denný dvor by to vyriešil do obeda. Ty do večera.', 'Ešte {n}. Hádanka dňa: kedy, ak nie teraz?', 'Ešte {n}. Lúče ešte svietia. Využi ich.'],
+  night:  ['Ešte {n} a Cassian ťa pustí.', 'Ešte {n}. Hviezdy počkajú, ale nie dlho.', 'Ešte {n}. Azriel to vidí. On vidí všetko.', 'Ešte {n}. Mor už objednáva drink na oslavu.', 'Ešte {n}. Amren sa nudí. Daj jej niečo, na čo sa pozerať.', 'Ešte {n}. Rhys sa usmieva. To nie je náhoda.', 'Ešte {n}. Velaris svieti. Pridaj svoje svetlo.', 'Ešte {n}. Nesta by to dokončila z princípu.'],
+  base:   ['Ešte {n}. Ide ti to.', 'Ešte {n}. Gauč počká.', 'Ešte {n}. Tá budúca ty ti už ďakuje.', 'Ešte {n}. Nemusí sa ti chcieť, stačí začať.', 'Ešte {n}. Pár minút a máš pokoj.', 'Ešte {n}. Dnešok sa ráta.', 'Ešte {n}. Malý krok, veľký pocit.', 'Ešte {n}. Večer budeš rada, že si to dala.']
 };
 const NOTHING = {
-  spring: 'Dnes si ešte nič neodškrtla. Ruže sú znepokojené.', summer: 'Dnes ešte nič? Adriata sa čuduje.',
-  autumn: 'Dnes ešte nič? Beron by bol hrdý. To nechceš.', winter: 'Dnes ešte nič? Aj sneh je aktívnejší.',
-  dawn: 'Dnes ešte nič? Nový začiatok je hneď teraz.', day: 'Dnes ešte nič? Helion to zaznamenal.',
-  night: 'Dnes ešte nič? Rhys čaká. Trpezlivo. Zatiaľ.', base: 'Dnes ešte nič? Appka je smutná.'
+  spring: ['Dnes si ešte nič neodškrtla. Ruže sú znepokojené.', 'Dnes ešte nič? Tamlin sa tvári, že to nevidí. Ja to vidím.', 'Dnes ešte nič? Aj jarný kvet začína jedným lupienkom.', 'Dnes ešte nič? Lucien sa diskrétne pýta, ako to ide.', 'Dnes ešte nič? Jar je o začiatkoch. Začni.', 'Dnes ešte nič? Záhrada čaká na prvú kvapku.'],
+  summer: ['Dnes ešte nič? Adriata sa čuduje.', 'Dnes ešte nič? Tarquin zdvihol obočie. Elegantne.', 'Dnes ešte nič? Aj príliv raz príde. Teraz je ideálny čas.', 'Dnes ešte nič? More je pokojné. Až príliš.', 'Dnes ešte nič? Jedna perla stačí na začiatok.', 'Dnes ešte nič? Letný dvor sa opaľuje. Ty môžeš odškrtávať.'],
+  autumn: ['Dnes ešte nič? Beron by bol hrdý. To nechceš.', 'Dnes ešte nič? Lístky padajú, ty nie.', 'Dnes ešte nič? Jesenný oheň potrebuje aspoň jednu iskru.', 'Dnes ešte nič? Eris sa už škodoradostne usmieva.', 'Dnes ešte nič? Lucien verí, že to ešte otočíš.', 'Dnes ešte nič? Aj jeseň má ešte pár teplých hodín.'],
+  winter: ['Dnes ešte nič? Aj sneh je aktívnejší.', 'Dnes ešte nič? Kallias ti drží miesto pri krbe. Za odmenu.', 'Dnes ešte nič? Jedna vločka a začne snežiť.', 'Dnes ešte nič? Viviane by ťa už ťahala von.', 'Dnes ešte nič? Zima je dlhá, ale dnešok nie.', 'Dnes ešte nič? Rozmraz sa, stačí jeden cieľ.'],
+  dawn:   ['Dnes ešte nič? Nový začiatok je hneď teraz.', 'Dnes ešte nič? Thesan ti posiela lúč. Chyť ho.', 'Dnes ešte nič? Úsvit nikdy neprichádza naraz.', 'Dnes ešte nič? Prvý krok je vždy najkrajší.', 'Dnes ešte nič? Obloha ešte čaká na farbu.', 'Dnes ešte nič? Dvor úsvitu lieči. Aj lenivosť.'],
+  day:    ['Dnes ešte nič? Helion to zaznamenal.', 'Dnes ešte nič? Slnko svieti zbytočne.', 'Dnes ešte nič? Helion prepočítal, že je čas.', 'Dnes ešte nič? Denný dvor má na to aj knihu. Krátku.', 'Dnes ešte nič? Jasný deň, jasná úloha.', 'Dnes ešte nič? Svetlo ešte je, výhovorky nie.'],
+  night:  ['Dnes ešte nič? Rhys čaká. Trpezlivo. Zatiaľ.', 'Dnes ešte nič? Cassian už rozcvičuje. Kvôli tebe.', 'Dnes ešte nič? Azriel to nikomu nepovie. Zatiaľ.', 'Dnes ešte nič? Amren si myslí, že to nedáš. Ukáž jej.', 'Dnes ešte nič? Hviezdy sú trpezlivé. Ja menej.', 'Dnes ešte nič? Mor by z toho urobila párty. Začni.'],
+  base:   ['Dnes ešte nič? Appka je smutná.', 'Dnes ešte nič? Stačí jeden malý krok.', 'Dnes ešte nič? Ešte je čas, a to je dobrá správa.', 'Dnes ešte nič? Začni tým najľahším.', 'Dnes ešte nič? Päť minút a máš prvý cieľ.', 'Dnes ešte nič? Žiadny tlak. Len jemné štuchnutie.']
 };
 const TITLES = { spring: 'Jarný dvor', summer: 'Letný dvor', autumn: 'Jesenný dvor', winter: 'Zimný dvor', dawn: 'Dvor úsvitu', day: 'Denný dvor', night: 'Nočný dvor', base: 'Personal reminder' };
 function plural(n, a, b, c) { return n === 1 ? a : (n >= 2 && n <= 4 ? b : c); }
@@ -250,8 +254,9 @@ async function checkOne(env, key) {
     if (left === 0) continue;
     const th = LINES[rec.theme] ? rec.theme : 'base';
     let body;
-    if (left == null) body = NOTHING[th];
-    else { const lines = LINES[th]; body = lines[(tm / 15 | 0) % lines.length].replace('{n}', left + ' ' + plural(left, 'cieľ', 'ciele', 'cieľov')); }
+    const dn = dayNum(now.day), slot = rec.times.indexOf(t);
+    if (left == null) { const nl = NOTHING[th]; body = nl[(dn + slot * 3) % nl.length]; }
+    else { const lines = LINES[th]; body = lines[(dn + slot * 3) % lines.length].replace('{n}', left + ' ' + plural(left, 'cieľ', 'ciele', 'cieľov')); }
     if (rec.name) body = rec.name + ', ' + body.charAt(0).toLowerCase() + body.slice(1);
     const r = await sendPush(env, rec.sub, { title: TITLES[th], body });
     if (r.status === 404 || r.status === 410) { await env.SUBS.delete(key); return; }
