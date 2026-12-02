@@ -36,6 +36,17 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'GET') return json({ ok: true, app: 'personal-reminder-push' });
     let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+    if (url.pathname === '/bk/put' || url.pathname === '/bk/get') {
+      if (typeof b.h !== 'string' || !/^[0-9a-f]{64}$/.test(b.h)) return json({ error: 'bad h' }, 400);
+      const bk = 'b:' + b.h;
+      if (url.pathname === '/bk/get') {
+        const v = await env.SUBS.get(bk);
+        return v ? json(Object.assign({ ok: true }, JSON.parse(v))) : json({ error: 'none' }, 404);
+      }
+      if (typeof b.d !== 'string' || b.d.length > 900000 || !/^[A-Za-z0-9+/=]+$/.test(b.d)) return json({ error: 'bad d' }, 400);
+      await env.SUBS.put(bk, JSON.stringify({ d: b.d, t: Date.now() }));
+      return json({ ok: true, t: Date.now() });
+    }
     if (!b.id || typeof b.id !== 'string' || b.id.length > 64) return json({ error: 'no id' }, 400);
     const key = 'u:' + b.id;
     if (url.pathname === '/subscribe') {
