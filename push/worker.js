@@ -66,6 +66,7 @@ export default {
       if (b.morning !== undefined) rec.morning = cleanMorning(b.morning);
       if (b.target !== undefined) rec.target = cleanTarget(b.target);
       if (b.start !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(b.start || '')) rec.start = b.start;
+      if (b.pz !== undefined) rec.pzEnd = /^\d{4}-\d{2}-\d{2}$/.test(b.pz || '') ? b.pz : '';
       await env.SUBS.put(key, JSON.stringify(rec));
       return json({ ok: true });
     }
@@ -261,6 +262,15 @@ async function checkOne(env, key) {
   for (const t of rec.times) {
     const [hh, mm] = t.split(':').map(Number), tm = hh * 60 + mm;
     if (now.min < tm || now.min >= tm + 15 || rec.sent[t] === now.day) continue;
+    const last = t === rec.times.slice().sort().pop();
+    if (last && rec.pzEnd === now.day && rec.sent.pz !== now.day) {
+      const tp = TITLES[rec.theme] ? rec.theme : 'base';
+      const r = await sendPush(env, rec.sub, { title: TITLES[tp], body: (rec.name ? rec.name + ', p' : 'P') + 'auza končí dnes 🌙 Od zajtra sa ciele znova rátajú. Ešte nie si fit? Predĺž si ju v appke.' });
+      if (r.status === 404 || r.status === 410) { await env.SUBS.delete(key); return; }
+      rec.sent[t] = now.day; rec.sent.pz = now.day;
+      await env.SUBS.put(key, JSON.stringify(rec));
+      return;
+    }
     const left = rec.day === now.day ? rec.left : null;
     if (left === 0) continue;
     const th = LINES[rec.theme] ? rec.theme : 'base';

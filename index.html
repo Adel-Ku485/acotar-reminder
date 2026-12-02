@@ -496,6 +496,8 @@ function normalize(s){
 }
 function isWeekly(g){return g.freq==='week'}
 function activeOn(g,k){return (!g.since||g.since<=k)&&(!g.until||k<=g.until)&&(!g.due||k<=g.due)}
+function pauseChainEnd(S,k){var p=pauseFor(S,k);if(!p)return '';var e=p.to,g=0;while(g++<60){var n=pauseFor(S,addDays(e,1));if(!n)break;e=n.to}return e}
+function pauseEndedYesterday(S,k){var y=addDays(k,-1),P=(S&&S.pauses)||[];for(var i=P.length-1;i>=0;i--)if(P[i].to===y)return P[i];return null}
 function pauseFor(S,k){var P=(S&&S.pauses)||[];for(var i=0;i<P.length;i++){var p=P[i];if(p.from<=k&&k<=p.to)return p}return null}
 function pausedGoal(S,g,k){var p=pauseFor(S,k);return !!p&&(p.goals==='all'||p.goals.indexOf(g.id)>=0)}
 function pausedFor(S,k){var w=wdOf(k);return S.goals.filter(function(g){return activeOn(g,k)&&!(g.mode==='list'&&!g.pace)&&!g.free&&(isWeekly(g)||g.days.indexOf(w)>=0)&&pausedGoal(S,g,k)})}
@@ -662,7 +664,7 @@ function pushSt(){try{return JSON.parse(localStorage.getItem('pr-push')||'{}')}c
 function pushSave(o){try{localStorage.setItem('pr-push',JSON.stringify(o))}catch(e){}}
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function pushLeft(){var k=todayKey();return goalsFor(S,k).filter(function(g){return !goalOk(S,k,g)}).length}
-function pushExtra(){var st=pushSt();return {morning:st.morning===undefined?'07:45':st.morning,target:S.target&&S.target.date?{label:S.target.label||'',date:S.target.date}:null,start:S.start||''}}
+function pushExtra(){var st=pushSt(),pz=pauseChainEnd(S,todayKey());return {morning:st.morning===undefined?'07:45':st.morning,target:S.target&&S.target.date?{label:S.target.label||'',date:S.target.date}:null,start:S.start||'',pz:pz}}
 function pushPost(path,b){return fetch(PUSH_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),keepalive:true}).then(function(r){return r.json()})}
 function u8(b64){var s2=b64.replace(/-/g,'+').replace(/_/g,'/');while(s2.length%4)s2+='=';var bin=atob(s2),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 async function enablePush(){view.pushMsg='Zapínam…';render();
@@ -725,7 +727,7 @@ function bkFetch(code){
 }
 function pushSyncSoon(){if(!PUSH_URL)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushSync,1500)}
 function pushSync(){var st=pushSt();if(!st.on||!st.id)return;var left=pushLeft(),day=todayKey(),x=pushExtra(),xs=JSON.stringify(x);if(left===st.lastLeft&&day===st.lastDay&&S.theme===st.lastTheme&&(S.name||'')===(st.lastName||'')&&xs===st.lastX)return;
- pushPost('/status',{id:st.id,left:left,day:day,theme:S.theme,name:S.name||'',morning:x.morning,target:x.target,start:x.start}).then(function(r){if(r&&r.ok){st.lastLeft=left;st.lastDay=day;st.lastTheme=S.theme;st.lastName=S.name||'';st.lastX=xs;pushSave(st)}}).catch(function(){})}
+ pushPost('/status',{id:st.id,left:left,day:day,theme:S.theme,name:S.name||'',morning:x.morning,target:x.target,start:x.start,pz:x.pz}).then(function(r){if(r&&r.ok){st.lastLeft=left;st.lastDay=day;st.lastTheme=S.theme;st.lastName=S.name||'';st.lastX=xs;pushSave(st)}}).catch(function(){})}
 function pushSection(){var h='',st=pushSt();
  if(!PUSH_URL)return '<p class="small" style="margin:0">Upozornenia sa práve pripravujú.</p>';
  if(!pushSupported())return '<p class="small" style="margin:0">'+(navigator.standalone===false?'Upozornenia fungujú len v appke otvorenej z ikonky na ploche. Otvor ju odtiaľ a skús to znova.':'Tento prehliadač upozornenia nepodporuje. Na iPhone otvor appku z ikonky na ploche (iOS 16.4 a novší).')+'</p>';
@@ -829,7 +831,11 @@ function renderToday(){
  var st=streak(S),h='';
  if(POWERS[t.id])h+='<div class="pbg">'+powerBg(t.id)+'</div>';
  h+=header(greet());
- if(isToday){var pzT=pauseFor(S,k);if(pzT){var pzN=pzT.goals==='all'?'Všetky ciele sú pozastavené':(pzT.goals.map(function(id){var g=goal(id);return g?(g.book||g.name):''}).filter(Boolean).join(', ')+(pzT.goals.length>1?' sú pozastavené':' je pozastavené'));h+='<div class="card row" style="gap:12px;margin-bottom:12px;border:1.5px solid var(--accent)"><span style="font-size:26px">🌙</span><span class="grow"><span class="gname" style="font-size:15px">Pauza '+(pzT.to===k?'dnes':'do '+fmtDay(pzT.to))+'</span><span class="gsub">'+esc(pzN)+(pzT.goals==='all'?' · séria je zmrazená':' · sériu ti nepokazia')+'</span></span><button class="pill" style="white-space:nowrap" data-a="pauseEnd">Som späť</button></div>'}}
+ if(isToday){var pzT=pauseFor(S,k);if(pzT){var pzN=pzT.goals==='all'?'Všetky ciele sú pozastavené':(pzT.goals.map(function(id){var g=goal(id);return g?(g.book||g.name):''}).filter(Boolean).join(', ')+(pzT.goals.length>1?' sú pozastavené':' je pozastavené'));var pzEnd=pauseChainEnd(S,k),pzLast=pzEnd===k;
+   if(pzLast)h+='<div class="card" style="margin-bottom:12px;border:1.5px solid var(--accent)"><div class="row" style="gap:12px"><span style="font-size:26px" aria-hidden="true">🌙</span><span class="grow"><span class="gname" style="font-size:15px">Pauza končí dnes</span><span class="gsub">Od zajtra sa ciele znova rátajú. '+esc(pzN)+'.</span></span></div><div class="btnrow" style="margin-top:10px"><button class="btn solid" data-a="pauseExtend">Predĺžiť</button><button class="btn" data-a="pauseEnd">Som späť</button></div></div>';
+   else h+='<div class="card row" style="gap:12px;margin-bottom:12px;border:1.5px solid var(--accent)"><span style="font-size:26px">🌙</span><span class="grow"><span class="gname" style="font-size:15px">Pauza do '+fmtDay(pzEnd)+'</span><span class="gsub">'+esc(pzN)+(pzT.goals==='all'?' · séria je zmrazená':' · sériu ti nepokazia')+'</span></span><button class="pill" style="white-space:nowrap" data-a="pauseEnd">Som späť</button></div>'}
+  else{var pzY=pauseEndedYesterday(S,k),pzGs=pzY?(pzY.goals==='all'?goalsFor(S,k):goalsFor(S,k).filter(function(g){return pzY.goals.indexOf(g.id)>=0})):[];
+   if(pzY&&S.pzSeen!==k&&pzGs.length&&!pzGs.some(function(g){return goalOk(S,k,g)}))h+='<div class="card" style="margin-bottom:12px;border:1.5px solid var(--accent)"><div class="row" style="gap:12px"><span style="font-size:26px" aria-hidden="true">🌙</span><span class="grow"><span class="gname" style="font-size:15px">Pauza skončila včera</span><span class="gsub">Ešte nie si fit? Predĺž si ju – platí od dneška a o dni v rade neprídeš.</span></span></div><div class="btnrow" style="margin-top:10px"><button class="btn solid" data-a="pauseExtend">Predĺžiť pauzu</button><button class="btn" data-a="pzSeen">Som v poriadku</button></div></div>'}}
  var mo=isToday?motd(k):'';if(mo)h+='<p class="motd">'+esc(mo)+'</p>';
  h+='<div class="stack">';
  if(!isToday&&view.fill)h+='<div class="ebar"><span class="eic">'+svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>',18,2)+'</span><div class="grow" style="min-width:0"><div class="et">Dopĺňaš včerajšok</div><div class="gsub" style="line-height:1.35">'+WD[wdOf(k)]+'&nbsp;'+fmtDay(k).replace(/ /g,'&nbsp;')+' · keď odškrtneš všetko, séria je zachránená.</div></div><button class="ebk" data-a="backToday">Späť ›</button></div>';
@@ -1073,16 +1079,21 @@ function checkBadges(silent){
 function badgeIcon(b,on,size){return '<span class="bdg'+(on?' on':'')+'" style="width:'+size+'px;height:'+size+'px">'+svg(BI[b.i],Math.round(size*.5),1.7)+'</span>'}
 function renderBadgeToast(t){var b=BADGES.filter(function(x){return x.id===t.id})[0];if(!b)return '';
  return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bt"><div class="in pop">'+badgeIcon(b,true,88)+'<div class="label">Nový odznak</div><h1 id="bt" style="font-size:26px;margin:0">'+esc(bnm(b).n)+'</h1><p style="margin:0;font-weight:600">'+esc(b.d)+'</p><p class="quip" style="margin:0">'+esc(bnm(b).l)+'</p><button class="btn solid" data-a="closeToast">Juchú</button></div></div>'}
-function renderPause(){var T=todayKey(),pz=pauseFor(S,T),an=view.pauseShown?'':' pop';view.pauseShown=true;var h='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pzt" data-a="pauseClose"><div class="in'+an+'" style="text-align:left;align-items:stretch">';
+
+function renderPzConfirm(){
+ var late=new Date().getHours()>=16,an=view.pzcShown?'':' pop';view.pzcShown=true;
+ return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pzc"><div class="in'+an+'" style="text-align:center"><span style="font-size:40px" aria-hidden="true">🌙</span><h2 id="pzc" style="margin:4px 0 6px">Ukončiť pauzu?</h2><p class="small" style="margin:0 0 14px">Pozastavené ciele sa <b>od dneška</b> znova rátajú do série.'+(late?' Ak ich dnes už nestihneš, ukonči pauzu radšej zajtra ráno.':'')+'</p><button class="btn solid" style="width:100%" data-a="pauseEndYes">Áno, som späť</button><button class="btn" style="width:100%;margin-top:8px" data-a="pauseEndNo">Ešte nie</button></div></div>';
+}
+function renderPause(){var T=todayKey(),pz=pauseFor(S,T),an=view.pauseShown?'':' pop';view.pauseShown=true;if(view.pauseExt)pz=null;var h='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pzt" data-a="pauseClose"><div class="in'+an+'" style="text-align:left;align-items:stretch">';
  h+='<div class="label" style="text-align:center">Pauza</div>';
- if(pz){h+='<h1 id="pzt" style="font-size:24px;margin:0;text-align:center">Pauza do '+fmtDay(pz.to)+' 🌙</h1><p class="small" style="margin:0;text-align:center">'+(pz.goals==='all'?'Všetky ciele sú pozastavené.':'Pozastavené: '+esc(pz.goals.map(function(id){var g=goal(id);return g?(g.book||g.name):''}).filter(Boolean).join(', '))+'.')+'</p><button class="btn solid" data-a="pauseEnd">Som späť, ukončiť pauzu</button><button class="btn" data-a="pauseClose">Zavrieť</button></div></div>';return h}
+ if(pz){h+='<h1 id="pzt" style="font-size:24px;margin:0;text-align:center">Pauza do '+fmtDay(pauseChainEnd(S,T))+' 🌙</h1><p class="small" style="margin:0;text-align:center">'+(pz.goals==='all'?'Všetky ciele sú pozastavené.':'Pozastavené: '+esc(pz.goals.map(function(id){var g=goal(id);return g?(g.book||g.name):''}).filter(Boolean).join(', '))+'.')+'</p><button class="btn solid" data-a="pauseEnd">Som späť, ukončiť pauzu</button><button class="btn" data-a="pauseClose">Zavrieť</button></div></div>';return h}
  var sel=view.pauseSel||[],all=sel==='all',len=view.pauseLen||3,gl=activeGoals(S).filter(function(g){return !(g.mode==='list'&&!g.pace)});
- h+='<h1 id="pzt" style="font-size:24px;margin:0;text-align:center">Daj si pauzu 🌙</h1><p class="quip" style="margin:0;text-align:center">Aj Feyre sa musela vyležať. Ciele počkajú.</p><div class="small" style="margin-top:6px;font-weight:700">Čo pauzuješ?</div>';
+ var ext=view.pauseExt;h+='<h1 id="pzt" style="font-size:24px;margin:0;text-align:center">'+(ext?'Predĺžiť pauzu 🌙':'Daj si pauzu 🌙')+'</h1><p class="quip" style="margin:0;text-align:center">'+(ext?(ext==='last'?'Pauza bude pokračovať od zajtra.':'Pauza bude platiť od dneška.'):(S.theme==='base'?'Aj oddych je súčasť cesty. Ciele počkajú.':'Aj Feyre sa musela vyležať. Ciele počkajú.'))+'</p><div class="small" style="margin-top:6px;font-weight:700">Čo pauzuješ?</div>';
  function cb(on,lab,v){return '<button class="pzrow" data-a="pauseToggle" data-v="'+v+'" aria-pressed="'+on+'"><span class="pzbox'+(on?' on':'')+'">'+(on?svg(CHECK,13,3.2):'')+'</span>'+lab+'</button>'}
  h+=cb(all,'Všetky ciele','all');gl.forEach(function(g){h+=cb(all||sel.indexOf(g.id)>=0,esc(g.book||g.name),g.id)});
- h+='<div class="small" style="margin-top:10px;font-weight:700">Do kedy?</div><div class="seg" style="margin:4px 0 0">'+[[1,'Dnes'],[3,'3 dni'],[7,'Týždeň']].map(function(o){return '<button class="'+(len===o[0]?'on':'')+'" data-a="pauseLen" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
- h+='<p class="small" style="margin:6px 0 0">'+(all?'Séria sa zmrazí: nepokazí sa, ale ani nerastie.':'Pozastavené ciele ti nepokazia sériu, ostatné bežia ďalej.')+' Odpustenia sa nemíňajú. Najviac 7 dní naraz, zapnúť sa dá len odo dneška.</p>';
- var ok=all||sel.length;h+='<button class="btn solid" style="margin-top:8px'+(ok?'':';opacity:.5')+'" data-a="pauseStart"'+(ok?'':' disabled')+'>Zapnúť pauzu</button><button class="btn" data-a="pauseClose">Zrušiť</button></div></div>';return h}
+ h+='<div class="small" style="margin-top:10px;font-weight:700">Do kedy?</div><div class="seg" style="margin:4px 0 0">'+(view.pauseExt==='last'?[[1,'+1 deň'],[3,'+3 dni'],[7,'+Týždeň']]:[[1,'Dnes'],[3,'3 dni'],[7,'Týždeň']]).map(function(o){return '<button class="'+(len===o[0]?'on':'')+'" data-a="pauseLen" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
+ h+='<p class="small" style="margin:6px 0 0">'+(all?'Séria sa zmrazí: nepokazí sa, ale ani nerastie.':'Pozastavené ciele ti nepokazia sériu, ostatné bežia ďalej.')+' Odpustenia sa nemíňajú. '+(view.pauseExt?'Najviac 7 dní naraz.':'Najviac 7 dní naraz, zapnúť sa dá len odo dneška.')+'</p>';
+ var ok=all||sel.length;h+='<button class="btn solid" style="margin-top:8px'+(ok?'':';opacity:.5')+'" data-a="pauseStart"'+(ok?'':' disabled')+'>'+(view.pauseExt?'Predĺžiť pauzu':'Zapnúť pauzu')+'</button><button class="btn" data-a="pauseClose">Zrušiť</button></div></div>';return h}
 
 function renderBkModal(){
  var c=(S.bk&&S.bk.code)||'',an=view.bkShown?'':' pop';view.bkShown=true;var st=view.bkChk?3:view.bkStep||1;
@@ -1217,6 +1228,7 @@ function renderOverlay(){
  if(view.badge)h+=renderBadgeInfo();
  if(view.tokInfo)h+=renderTokInfo();
  if(view.bkModal)h+=renderBkModal();
+ if(view.pzConfirm)h+=renderPzConfirm();
  if(view.pause)h+=renderPause();
  if(view.toast&&view.toast.type==='phase')h+=renderPhaseToast();
  if(view.toast&&view.toast.type==='unlock'){
@@ -1684,12 +1696,19 @@ document.addEventListener('click',function(ev){
   case 'setTheme':var fromU=view.toast&&view.toast.type==='unlock';S.theme=v;view.toast=null;commit();if(fromU)setTimeout(function(){launchConfetti('happy')},60);break;
   case 'closeToast':view.toast=null;render();break;
   case 'badgeOpen':view.badge=id;render();break;
-  case 'pauseOpen':view.pause=true;view.pauseShown=false;view.sheet=false;view.pauseSel=[];view.pauseLen=3;render();break;
+  case 'pauseOpen':view.pause=true;view.pauseShown=false;view.sheet=false;view.pauseSel=[];view.pauseLen=3;view.pauseExt=null;render();break;
+  case 'pauseExtend':(function(){var T=todayKey(),cur=pauseFor(S,T),src=cur||pauseEndedYesterday(S,T);if(!src)return;var ids=activeGoals(S).map(function(g){return g.id});
+   view.pauseSel=src.goals==='all'?'all':src.goals.filter(function(id){return ids.indexOf(id)>=0});view.pauseExt=cur?'last':'after';view.pauseLen=3;view.pause=true;view.pauseShown=false;view.sheet=false;render()})();break;
+  case 'pzSeen':S.pzSeen=todayKey();commit();break;
+  case 'pauseEndNo':view.pzConfirm=false;render();break;
   case 'pauseClose':if(el.tagName==='DIV'&&ev.target!==el)break;view.pause=false;render();break;
   case 'pauseToggle':if(v==='all'){view.pauseSel=view.pauseSel==='all'?[]:'all'}else{if(view.pauseSel==='all')view.pauseSel=[];var ix=view.pauseSel.indexOf(v);if(ix>=0)view.pauseSel.splice(ix,1);else view.pauseSel.push(v)}render();break;
   case 'pauseLen':view.pauseLen=+v;render();break;
-  case 'pauseStart':(function(){var T=todayKey(),sel=view.pauseSel;if(!(sel==='all'||sel.length))return;S.pauses=S.pauses||[];S.pauses.push({from:T,to:addDays(T,(view.pauseLen||3)-1),goals:sel==='all'?'all':sel.slice()});view.pause=false;commit();showBanner('Pauza zapnutá 🌙','Uzdrav sa. Ciele počkajú.')})();break;
-  case 'pauseEnd':(function(){var T=todayKey(),pz=pauseFor(S,T);if(!pz)return;if(pz.from<T)pz.to=addDays(T,-1);else S.pauses.splice(S.pauses.indexOf(pz),1);view.pause=false;commit();showBanner('Vitaj späť! ✨','Ciele sa tešia. Ja tiež.')})();break;
+  case 'pauseStart':(function(){var T=todayKey(),sel=view.pauseSel,L=view.pauseLen||3;if(!(sel==='all'||sel.length))return;S.pauses=S.pauses||[];var ext=view.pauseExt,cur=pauseFor(S,T);
+   if(ext==='last'&&cur){var same=(sel==='all'&&cur.goals==='all')||(sel!=='all'&&cur.goals!=='all'&&sel.length===cur.goals.length&&sel.every(function(x){return cur.goals.indexOf(x)>=0}));if(same){cur.to=addDays(cur.to,L);S.pauses.push(S.pauses.splice(S.pauses.indexOf(cur),1)[0])}else{var nf=addDays(cur.to,1);S.pauses.push({from:nf,to:addDays(nf,L-1),goals:sel==='all'?'all':sel.slice()})}}else S.pauses.push({from:T,to:addDays(T,L-1),goals:sel==='all'?'all':sel.slice()});
+   view.pause=false;view.pauseExt=null;commit();showBanner(ext?'Pauza predĺžená 🌙':'Pauza zapnutá 🌙',ext?'Do '+fmtDay(S.pauses[S.pauses.length-1].to)+' Uzdrav sa poriadne.':'Uzdrav sa. Ciele počkajú.')})();break;
+  case 'pauseEnd':if(!pauseFor(S,todayKey()))break;view.pzConfirm=true;view.pzcShown=false;view.pause=false;render();break;
+  case 'pauseEndYes':view.pzConfirm=false;(function(){var T=todayKey(),pz=pauseFor(S,T);if(!pz)return;S.pauses=S.pauses.filter(function(p){return p.from<=T});if(pz.from<T)pz.to=addDays(T,-1);else S.pauses.splice(S.pauses.indexOf(pz),1);view.pause=false;commit();showBanner('Vitaj späť! ✨','Ciele sa tešia. Ja tiež.')})();break;
   case 'tokInfo':view.tokInfo=true;render();break;
   case 'tokClose':if(el.tagName==='DIV'&&ev.target!==el)break;view.tokInfo=false;render();break;
   case 'badgeClose':if(el.tagName==='DIV'&&ev.target!==el)break;view.badge=null;render();break;
