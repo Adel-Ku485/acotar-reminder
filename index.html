@@ -102,7 +102,7 @@ nav.tabs button{justify-content:flex-end}nav.tabs .tic{height:32px;display:flex;
 .skyfall{position:absolute;width:90px;height:1.5px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);border-radius:2px;transform:rotate(-28deg);opacity:0;animation:skyF 7s linear infinite;pointer-events:none}
 @keyframes skyF{0%{opacity:0;translate:0 0}3%{opacity:.9}12%{opacity:0;translate:-160px 85px}100%{opacity:0;translate:-160px 85px}}
 .skylock{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:14px;background:#1a1433;color:#e9dcff;font-size:13px;line-height:1.35}.skylock b{color:#fff}
-.seg.cv{margin:0 0 12px}.seg.cv button{display:flex;align-items:center;justify-content:center;gap:7px}
+.backbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px 4px 0;margin:0 0 2px -2px;border:0;background:none;color:var(--accent);font-family:inherit;font-weight:600;font-size:17px;align-self:flex-start;cursor:pointer}.backbtn .bbi{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center}.seg.cv{margin:0 0 12px}.seg.cv button{display:flex;align-items:center;justify-content:center;gap:7px}
 @media (prefers-reduced-motion:reduce){.skyp,.skyfall{animation:none}.skyfall{display:none}}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .cal .h{font-size:11px;color:var(--muted);font-weight:600;padding:4px 0}
@@ -1085,12 +1085,15 @@ function renderPause(){var T=todayKey(),pz=pauseFor(S,T),an=view.pauseShown?'':'
  var ok=all||sel.length;h+='<button class="btn solid" style="margin-top:8px'+(ok?'':';opacity:.5')+'" data-a="pauseStart"'+(ok?'':' disabled')+'>Zapnúť pauzu</button><button class="btn" data-a="pauseClose">Zrušiť</button></div></div>';return h}
 
 function renderBkModal(){
- var c=(S.bk&&S.bk.code)||'',an=view.bkShown?'':' pop';view.bkShown=true;
- return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bkt"><div class="in'+an+'" style="text-align:center"><span style="font-size:46px" aria-hidden="true">🔐</span><h2 id="bkt" style="margin:6px 0 4px">Ulož si kód obnovy</h2><p class="small" style="margin:0 0 12px">Tvoje dáta sa odteraz zálohujú samé. Ak appku stratíš alebo zmeníš telefón, týmto kódom ich vrátiš späť.</p>'
-  +'<div class="card" style="font:600 20px ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:14px;user-select:all;-webkit-user-select:all">'+esc(c)+'</div>'
-  +'<button class="btn solid" style="width:100%;margin-top:12px" data-a="bkCopy">'+(view.bkMsg?'Skopírované ✓':'Skopírovať kód')+'</button>'
-  +'<label class="row" style="gap:10px;margin:14px 0 4px;justify-content:center;font-size:15px;cursor:pointer"><input type="checkbox" data-a="bkChk"'+(view.bkChk?' checked':'')+' style="width:22px;height:22px;accent-color:var(--accent)"> Kód mám uložený</label>'
-  +'<button class="btn" style="width:100%;margin-top:8px'+(view.bkChk?'':';opacity:.45')+'" data-a="bkDone"'+(view.bkChk?'':' aria-disabled="true"')+'>Hotovo</button></div></div>';
+ var c=(S.bk&&S.bk.code)||'',an=view.bkShown?'':' pop';view.bkShown=true;var st=view.bkChk?3:view.bkStep||1;
+ function stp(n,t){var d=st>n,cur=st===n;return '<li style="display:flex;gap:10px;align-items:center;opacity:'+(d||cur?1:.5)+'"><span style="width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;'+(d?'background:var(--accent);color:var(--onAccent)':cur?'border:2px solid var(--accent);color:var(--accent)':'border:1.5px solid var(--border);color:var(--muted)')+'">'+(d?'✓':n)+'</span><span style="text-align:left;font-size:15px'+(cur?';font-weight:600':'')+'">'+t+'</span></li>'}
+ return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bkt"><div class="in'+an+'" style="text-align:center"><span style="font-size:42px" aria-hidden="true">🔐</span><h2 id="bkt" style="margin:4px 0 4px">Ulož si kód obnovy</h2><p class="small" style="margin:0 0 12px">Ak appku stratíš alebo zmeníš telefón, týmto kódom vrátiš všetky dáta späť.</p>'
+  +'<ol style="list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:8px">'+stp(1,'Ulož si kód do Poznámok alebo Hesiel')+stp(2,'Potvrď, že ho máš')+stp(3,'Hotovo – ďalej to beží samo')+'</ol>'
+  +'<div class="card" style="font:600 19px ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:12px;user-select:all;-webkit-user-select:all">'+esc(c)+'</div>'
+  +'<button class="btn '+(st===1?'solid':'')+'" style="width:100%;margin-top:10px" data-a="bkShare">'+(st>1?'Uložené ✓ · uložiť znova':'Uložiť kód')+'</button>'
+  +'<button class="obtn-link" style="color:var(--accent);margin-top:2px" data-a="bkCopy">'+(view.bkMsg?'Skopírované ✓':'alebo len skopírovať')+'</button>'
+  +'<label class="row" style="gap:10px;margin:8px 0 4px;justify-content:center;font-size:15px;cursor:pointer"><input type="checkbox" data-a="bkChk"'+(view.bkChk?' checked':'')+' style="width:22px;height:22px;accent-color:var(--accent)"> Kód mám uložený</label>'
+  +'<button class="btn'+(view.bkChk?' solid':'')+'" style="width:100%;margin-top:8px'+(view.bkChk?'':';opacity:.45')+'" data-a="bkDone"'+(view.bkChk?'':' aria-disabled="true"')+'>Hotovo</button></div></div>';
 }
 function renderRestore(){
  var r=view.rs||{code:''},h='<p class="small" style="margin:0">Zadaj svoj kód obnovy. Appka nájde tvoju poslednú zálohu.</p>';
@@ -1229,27 +1232,29 @@ function renderSettings(){
   return '<div class="sheet" data-a="closeSheetBg"><div class="in stack" role="dialog" aria-modal="true" aria-labelledby="st"><div class="stickyhead"><button class="obtn-link" style="color:var(--accent);padding-left:0" data-a="cancelGoal">‹ Nastavenia</button><h1 id="st" style="font-size:26px;margin:0">'+(view.editGoal==='new'?(modeOf(eg)==='list'?'Nový projekt':'Nový cieľ'):(modeOf(eg)==='list'?'Upraviť projekt':'Upraviť cieľ'))+'</h1></div>'+goalForm(eg)+'</div></div>';}
  var h,t=themeById(S.theme),lb=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/86400000):null,chev='<span aria-hidden="true" style="color:var(--muted);font-size:22px;margin-left:4px">›</span>';
  if(view.sub){var ttl={profile:'O tebe',push:'Upozornenia',backup:'Záloha dát',restore:'Obnoviť dáta'}[view.sub];
-  h='<div class="sheet" data-a="closeSheetBg"><div class="in stack" role="dialog" aria-modal="true" aria-labelledby="st"><div class="stickyhead"><button class="obtn-link" style="color:var(--accent);padding-left:0" data-a="subBack">‹ '+(view.sub==='restore'?'Späť':'Nastavenia')+'</button><h1 id="st" style="font-size:26px;margin:0">'+ttl+'</h1></div>';
+  h='<div class="sheet" data-a="closeSheetBg"><div class="in stack" role="dialog" aria-modal="true" aria-labelledby="st"><div class="stickyhead"><button class="backbtn" data-a="subBack"><span class="bbi" aria-hidden="true">'+svg('<path d="M15 5l-7 7 7 7"/>',20,2)+'</span>'+(view.sub==='restore'?'Späť':'Nastavenia')+'</button><h1 id="st" style="font-size:26px;margin:0">'+ttl+'</h1></div>';
   if(view.sub==='profile'){h+='<label class="f">Tvoje meno<input data-a="name" value="'+esc(S.name)+'" autocomplete="given-name"></label>';
    h+='<label class="f">Začiatok výzvy<input type="date" data-a="start" value="'+S.start+'" max="'+todayKey()+'"></label><p class="small" style="margin:-4px 0 0">Daj skorší dátum, ak chceš dodatočne zapísať dni, keď si už makala. Potom ich doplníš cez Kalendár › Upraviť deň.</p>';var tg=S.target||{};h+='<div class="slb">Odpočítavanie</div><label class="f">Odpočítavať do<input data-a="tgtLabel" maxlength="30" placeholder="Vianoc" value="'+esc(tg.label||'')+'"></label><label class="f">Dátum<input type="date" data-a="tgtDate" value="'+esc(tg.date||'')+'" min="'+todayKey()+'"></label><p class="small" style="margin:-4px 0 0">Napíš to tak, aby to dokončilo vetu „34 dní do …“, napríklad leta alebo dovolenky. Bez dátumu ti appka ukazuje, koľko dní si vo výzve.</p>'+(S.target&&S.target.date?'<button class="obtn-link" style="color:var(--accent);align-self:flex-start;padding-left:0" data-a="tgtClear">Zrušiť odpočítavanie</button>':'')}
   else if(view.sub==='push')h+=pushSection();
   else if(view.sub==='restore')h+=renderRestore();
   else{
-   var bk=S.bk||{},on=!!(bk.on&&bk.code),bl=bk.last?Math.floor((Date.now()-bk.last)/86400000):null;
+   var bk=S.bk||{},on=!!(bk.on&&bk.code),bl=bk.last?Math.max(0,Math.floor((Date.now()-bk.last)/86400000)):null;
    h+='<div class="card" style="padding:12px 16px"><div class="row" style="justify-content:space-between;gap:12px"><span id="bkl" style="font-size:16px">Automatická záloha</span><button class="tgl" role="switch" aria-labelledby="bkl" aria-checked="'+on+'" data-a="bkToggle"></button></div>';
-   h+='<p class="small" style="margin:6px 0 0">'+(on?'Raz denne sa tvoje dáta potichu zašifrujú a uložia. Obsah nevidí nikto okrem teba.':'Tvoje ciele a dni sú teraz len v tomto telefóne. Zapni zálohu a raz denne sa uložia zašifrované – ak appku stratíš alebo zmeníš telefón, vrátiš ich jedným kódom.')+'</p>';
-   if(on)h+='<p class="small" style="margin:6px 0 0;font-weight:600;color:'+(bk.err?'var(--streak)':'var(--accent)')+'">'+(bk.err?'Posledná záloha sa nepodarila, skúsim to znova pri ďalšom otvorení.':bk.last?'✓ Posledná záloha: '+(bl===0?'dnes '+new Date(bk.last).toTimeString().slice(0,5):bl===1?'včera':'pred '+bl+' dňami'):'Zálohujem…')+'</p>';
+   var ready=on&&bk.saved&&!bk.err;
+   if(ready)h+='<p style="margin:8px 0 0;font-weight:700;color:var(--accent)">✓ Všetko je nastavené</p><p class="small" style="margin:2px 0 0">Záloha beží sama raz denne, nemusíš nič robiť. Dáta sa ukladajú zašifrované a obsah nevidí nikto okrem teba.</p>';
+   else h+='<p class="small" style="margin:6px 0 0">'+(on?'Raz denne sa tvoje dáta potichu zašifrujú a uložia. Obsah nevidí nikto okrem teba.':'Tvoje ciele a dni sú teraz len v tomto telefóne. Zapni zálohu a raz denne sa uložia zašifrované – ak appku stratíš alebo zmeníš telefón, vrátiš ich jedným kódom.')+'</p>';
+   if(on)h+='<p class="small" style="margin:6px 0 0;'+(bk.err?'font-weight:600;color:var(--streak)':'color:var(--muted)')+'">'+(bk.err?'Posledná záloha sa nepodarila, skúsim to znova pri ďalšom otvorení.':bk.last?'Posledná záloha: '+(bl===0?'dnes '+new Date(bk.last).toTimeString().slice(0,5):bl===1?'včera':'pred '+bl+' dňami'):'Zálohujem…')+'</p>';
    h+='</div>';
    if(bk.code){
-    h+='<div class="slb">Tvoj kód obnovy</div><div class="card" style="text-align:center;padding:16px"><div style="font:600 21px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--text);user-select:all;-webkit-user-select:all">'+esc(bk.code)+'</div>';
-    h+='<div class="btnrow" style="margin-top:12px;justify-content:center"><button class="btn solid" data-a="bkCopy">Skopírovať kód</button></div>'+(view.bkMsg?'<p class="small" role="status" style="margin:8px 0 0;color:var(--accent);font-weight:600">'+esc(view.bkMsg)+'</p>':'');
-    h+='<p class="small" style="margin:10px 0 0">Ulož si ho do Poznámok alebo do správcu hesiel. Bez neho sa záloha nedá obnoviť – nikto iný ti ho nevie poslať.</p></div>';
+    var codeBox='<div style="font:600 21px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--text);user-select:all;-webkit-user-select:all;text-align:center;margin:4px 0 10px">'+esc(bk.code)+'</div><div class="btnrow" style="justify-content:center"><button class="btn'+(bk.saved?'':' solid')+'" data-a="bkShare">Uložiť kód</button><button class="btn" data-a="bkCopy">Skopírovať</button></div>'+(view.bkMsg?'<p class="small" role="status" style="margin:8px 0 0;text-align:center;color:var(--accent);font-weight:600">'+esc(view.bkMsg)+'</p>':'')+'<p class="small" style="margin:10px 0 0;text-align:center">Bez kódu sa záloha nedá obnoviť – nikto iný ti ho nevie poslať.</p>';
+    if(bk.saved)h+='<details class="gmore"'+(view.bkMsg?' open':'')+'><summary>Zobraziť kód obnovy</summary>'+codeBox+'</details>';
+    else h+='<div class="slb">Tvoj kód obnovy</div><div class="card" style="padding:16px">'+codeBox+'</div>';
    }
-   h+='<div class="slb">Nový telefón alebo zmazaná appka?</div><button class="btn" style="width:100%" data-a="bkRestoreOpen">Obnoviť pomocou kódu</button>';
    h+='<details class="gmore"'+(view.showImport||view.importMsg?' open':'')+'><summary>Ručná záloha</summary><p class="small" style="margin:0 0 8px">Záloha ako text, ktorý si uložíš napríklad do Poznámok. '+(lb===null?'':'Posledná: '+(lb===0?'dnes':lb===1?'včera':'pred '+lb+' dňami')+'.')+'</p><div class="btnrow"><button class="btn solid" data-a="copyBackup">Uložiť zálohu</button><button class="btn" data-a="toggleImport">Obnoviť zo zálohy</button></div>';
    if(view.showImport)h+='<label class="f">Vlož uložený text zálohy<textarea data-a="importText" placeholder="Sem vlož uloženú zálohu…">'+esc(view.importText)+'</textarea></label><div class="btnrow"><button class="btn solid" data-a="doImport">Obnoviť</button></div>';
    if(view.importMsg)h+='<p class="small" role="status" style="margin:0">'+esc(view.importMsg)+'</p>';
    h+='</details>';
+   h+='<p class="small" style="margin:6px 0 0;text-align:center">Máš kód z iného telefónu? <button class="obtn-link" style="color:var(--accent);padding:10px 4px;display:inline;font-size:inherit;font-weight:600" data-a="bkRestoreOpen">Obnoviť zálohu</button></p>';
   }
   return h+'</div></div>'}
  h='<div class="sheet" data-a="closeSheetBg"><div class="in stack" role="dialog" aria-modal="true" aria-labelledby="st"><div class="row stickyhead" style="justify-content:space-between;flex-direction:row;align-items:center"><h1 id="st" style="font-size:26px;margin:0">Nastavenia</h1><button class="iconbtn" data-a="closeSheet" aria-label="Zavrieť">'+svg('<path d="M6 6l12 12M18 6L6 18"/>',20)+'</button></div>';
@@ -1695,10 +1700,11 @@ document.addEventListener('click',function(ev){
   case 'subBack':if(view.sub==='restore'){if(view.rsFromOnb){view.rsFromOnb=false;view.sub=null;view.sheet=false;render();break}view.sub='backup';render();break}view.sub=null;render();break;
   case 'bkToggle':if(S.bk&&S.bk.on){S.bk.on=false;commit();break}
    if(!(window.crypto&&crypto.subtle)){view.bkMsg='Tento prehliadač zálohu nepodporuje.';render();break}
-   if(!S.bk||!S.bk.code)S.bk={code:bkNewCode()};S.bk.on=true;S.bk.err=0;view.bkMsg='';if(!S.bk.saved){view.bkModal=true;view.bkShown=false;view.bkChk=false}commit();bkSend(true);break;
-  case 'bkCopy':var bc=(S.bk&&S.bk.code)||'';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(bc):Promise.reject()).then(function(){view.bkMsg='Kód je skopírovaný ✓';render()},function(){view.bkMsg='Kopírovanie nevyšlo – podrž prst na kóde a skopíruj ho ručne.';render()});break;
+   if(!S.bk||!S.bk.code)S.bk={code:bkNewCode()};S.bk.on=true;S.bk.err=0;view.bkMsg='';if(!S.bk.saved){view.bkModal=true;view.bkShown=false;view.bkChk=false;view.bkStep=1}commit();bkSend(true);break;
+  case 'bkCopy':var bc=(S.bk&&S.bk.code)||'';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(bc):Promise.reject()).then(function(){view.bkMsg='Kód je skopírovaný ✓';if(view.bkModal)view.bkStep=2;render()},function(){view.bkMsg='Kopírovanie nevyšlo – podrž prst na kóde a skopíruj ho ručne.';render()});break;
   case 'bkChk':view.bkChk=!view.bkChk;render();break;
-  case 'bkDone':if(!view.bkChk)break;S.bk.saved=true;view.bkModal=false;view.bkMsg='';commit();break;
+  case 'bkShare':var sc=(S.bk&&S.bk.code)||'',stx='Kód obnovy pre appku Personal reminder: '+sc;if(navigator.share){navigator.share({title:'Kód obnovy',text:stx}).then(function(){view.bkStep=2;view.bkMsg='';render()},function(){})}else{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(sc):Promise.reject()).then(function(){view.bkStep=2;view.bkMsg='Kód je skopírovaný ✓';render()},function(){})}break;
+  case 'bkDone':if(!view.bkChk)break;S.bk.saved=true;view.bkModal=false;view.bkMsg='';commit();setTimeout(function(){showBanner('Hotovo! ✨','Záloha beží sama, nemusíš nič robiť.')},250);break;
   case 'bkRestoreOpen':view.sub='restore';view.rs={code:'',msg:'',found:null,busy:false};render();break;
   case 'bkFind':var rs=view.rs;if(!rs||rs.busy)break;rs.found=null;rs.msg='';
    if(bkNorm(rs.code).length!==16){rs.msg='Kód má 16 znakov, napríklad 7K4P-M2XQ-9TWD-H3VB.';render();break}
