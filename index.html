@@ -1085,8 +1085,8 @@ function renderPause(){var T=todayKey(),pz=pauseFor(S,T),an=view.pauseShown?'':'
  var ok=all||sel.length;h+='<button class="btn solid" style="margin-top:8px'+(ok?'':';opacity:.5')+'" data-a="pauseStart"'+(ok?'':' disabled')+'>Zapnúť pauzu</button><button class="btn" data-a="pauseClose">Zrušiť</button></div></div>';return h}
 
 function renderBkModal(){
- var c=(S.bk&&S.bk.code)||'';
- return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bkt"><div class="in pop" style="text-align:center"><span style="font-size:46px" aria-hidden="true">🔐</span><h2 id="bkt" style="margin:6px 0 4px">Ulož si kód obnovy</h2><p class="small" style="margin:0 0 12px">Tvoje dáta sa odteraz zálohujú samé. Ak appku stratíš alebo zmeníš telefón, týmto kódom ich vrátiš späť.</p>'
+ var c=(S.bk&&S.bk.code)||'',an=view.bkShown?'':' pop';view.bkShown=true;
+ return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bkt"><div class="in'+an+'" style="text-align:center"><span style="font-size:46px" aria-hidden="true">🔐</span><h2 id="bkt" style="margin:6px 0 4px">Ulož si kód obnovy</h2><p class="small" style="margin:0 0 12px">Tvoje dáta sa odteraz zálohujú samé. Ak appku stratíš alebo zmeníš telefón, týmto kódom ich vrátiš späť.</p>'
   +'<div class="card" style="font:600 20px ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:14px;user-select:all;-webkit-user-select:all">'+esc(c)+'</div>'
   +'<button class="btn solid" style="width:100%;margin-top:12px" data-a="bkCopy">'+(view.bkMsg?'Skopírované ✓':'Skopírovať kód')+'</button>'
   +'<label class="row" style="gap:10px;margin:14px 0 4px;justify-content:center;font-size:15px;cursor:pointer"><input type="checkbox" data-a="bkChk"'+(view.bkChk?' checked':'')+' style="width:22px;height:22px;accent-color:var(--accent)"> Kód mám uložený</label>'
@@ -1695,7 +1695,7 @@ document.addEventListener('click',function(ev){
   case 'subBack':if(view.sub==='restore'){if(view.rsFromOnb){view.rsFromOnb=false;view.sub=null;view.sheet=false;render();break}view.sub='backup';render();break}view.sub=null;render();break;
   case 'bkToggle':if(S.bk&&S.bk.on){S.bk.on=false;commit();break}
    if(!(window.crypto&&crypto.subtle)){view.bkMsg='Tento prehliadač zálohu nepodporuje.';render();break}
-   if(!S.bk||!S.bk.code)S.bk={code:bkNewCode()};S.bk.on=true;S.bk.err=0;view.bkMsg='';if(!S.bk.saved){view.bkModal=true;view.bkChk=false}commit();bkSend(true);break;
+   if(!S.bk||!S.bk.code)S.bk={code:bkNewCode()};S.bk.on=true;S.bk.err=0;view.bkMsg='';if(!S.bk.saved){view.bkModal=true;view.bkShown=false;view.bkChk=false}commit();bkSend(true);break;
   case 'bkCopy':var bc=(S.bk&&S.bk.code)||'';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(bc):Promise.reject()).then(function(){view.bkMsg='Kód je skopírovaný ✓';render()},function(){view.bkMsg='Kopírovanie nevyšlo – podrž prst na kóde a skopíruj ho ručne.';render()});break;
   case 'bkChk':view.bkChk=!view.bkChk;render();break;
   case 'bkDone':if(!view.bkChk)break;S.bk.saved=true;view.bkModal=false;view.bkMsg='';commit();break;
