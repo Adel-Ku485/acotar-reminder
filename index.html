@@ -476,6 +476,7 @@ function defaultState(){
   goals:[],onboarded:false,
   log:{}};
 }
+function bookGapMig(s){(s.goals||[]).forEach(function(g){if(!g.bookId||g.gapMig||!g.bookSince)return;g.gapMig=1;var best='';(s.read||[]).forEach(function(r){if(r.t!==g.book&&r.d&&r.d<g.bookSince&&r.d>best)best=r.d});if(best){var d=new Date(best+'T12:00:00');d.setDate(d.getDate()+1);var f=d.toISOString().slice(0,10);if(f<=g.bookSince){g.gaps=g.gaps||[];g.gaps.push({from:f,to:g.bookSince});g.lastFin=best}}})}
 function normalize(s){
  var d=defaultState();
  if(!s||typeof s!=='object')return d;
@@ -492,7 +493,7 @@ function normalize(s){
  if(s.onboarded===false&&(s.goals.length||Object.keys(s.log).length))s.onboarded=true;
  s.goals.forEach(function(g){if(g.options&&g.options.indexOf('posilňovňa')>=0){var nw=EX_OPTS.slice(0,-1);g.options.forEach(function(x){if(EX_OLD.indexOf(x)<0&&nw.indexOf(x)<0&&x!=='iné')nw.push(x)});nw.push('iné');g.options=nw}});
  s.goals.forEach(function(g){if(!g.since&&/^g[0-9a-z]{6,}$/.test(g.id)){var ts=parseInt(g.id.slice(1),36);if(ts>1.5e12&&ts<4e12)g.since=keyOf(new Date(ts))}});
- return s;
+ bookGapMig(s);return s;
 }
 function isWeekly(g){return g.freq==='week'}
 function activeOn(g,k){return (!g.since||g.since<=k)&&(!g.until||k<=g.until)&&(!g.due||k<=g.due)}
@@ -502,14 +503,15 @@ function pauseFor(S,k){var P=(S&&S.pauses)||[];for(var i=0;i<P.length;i++){var p
 function pausedGoal(S,g,k){var p=pauseFor(S,k);return !!p&&(p.goals==='all'||p.goals.indexOf(g.id)>=0)}
 function pausedFor(S,k){var w=wdOf(k);return S.goals.filter(function(g){return activeOn(g,k)&&!(g.mode==='list'&&!g.pace)&&!g.free&&(isWeekly(g)||g.days.indexOf(w)>=0)&&pausedGoal(S,g,k)})}
 function activeGoals(S){var t=todayKey();return S.goals.filter(function(g){return (!g.until||g.until>=t)&&(!g.due||g.due>=t)})}
-function goalsFor(S,k){var w=wdOf(k);return S.goals.filter(function(g){return activeOn(g,k)&&!(g.mode==='list'&&!g.pace)&&!g.free&&(isWeekly(g)||g.days.indexOf(w)>=0)&&!pausedGoal(S,g,k)})}
-function freeGoals(S,k){return S.goals.filter(function(g){return g.free&&g.mode!=='list'&&activeOn(g,k)})}
+function bookIdle(g,k){if(!g.bookId)return false;if(g.finished&&g.finished<k)return true;var G=g.gaps||[];for(var i=0;i<G.length;i++)if(G[i].from<=k&&k<=G[i].to)return true;return false}
+function goalsFor(S,k){var w=wdOf(k);return S.goals.filter(function(g){return activeOn(g,k)&&!bookIdle(g,k)&&!(g.mode==='list'&&!g.pace)&&!g.free&&(isWeekly(g)||g.days.indexOf(w)>=0)&&!pausedGoal(S,g,k)})}
+function freeGoals(S,k){return S.goals.filter(function(g){return (g.free||bookIdle(g,k))&&g.mode!=='list'&&activeOn(g,k)})}
 function freeLists(S,k){return S.goals.filter(function(g){return g.mode==='list'&&!g.pace&&activeOn(g,k)})}
 function daysDiff(a,b){return Math.round((dateOf(b)-dateOf(a))/864e5)}
 function listInfo(g,k){var it=g.items||[],T=it.length,before=0,today=0;it.forEach(function(x){if(x.done&&x.done<k)before++;else if(x.done===k)today++});var R=T-before,D=g.due?Math.max(1,daysDiff(k,g.due)+1):1,need=R>0?Math.ceil(R/D):0;return {total:T,before:before,today:today,doneAll:before+today,R:R,daysLeft:D,need:need}}
 function entry(S,k){return S.log[k]||{g:{}}}
 function gval(S,k,g){if(g.mode==='list')return listInfo(g,k).today;var e=entry(S,k).g[g.id];return e?e.v:(g.type==='count'?0:false)}
-function gdone(S,k,g){if(g.mode==='list'){var li=listInfo(g,k);return li.R===0||li.today>=li.need}var v=gval(S,k,g);return g.type==='count'?(+v||0)>=(g.min||g.target):!!v}
+function gdone(S,k,g){if(g.bookId&&(g.finished===k||g.lastFin===k))return true;if(g.mode==='list'){var li=listInfo(g,k);return li.R===0||li.today>=li.need}var v=gval(S,k,g);return g.type==='count'?(+v||0)>=(g.min||g.target):!!v}
 function weekStart(k){return addDays(k,-wdOf(k))}
 function weekCount(S,g,k,through){var ws=weekStart(k),n=0;for(var i=0;i<7;i++){var d=addDays(ws,i);if(through&&d>through)break;if(!activeOn(g,d))continue;if(gdone(S,d,g))n++}return n}
 function weekTarget(g,k){var ws=weekStart(k),from=(g.since&&g.since>ws)?g.since:ws,SS=(typeof S!=='undefined')?S:null,av=0;for(var i=wdOf(from);i<7;i++){if(!(SS&&pausedGoal(SS,g,addDays(ws,i))))av++}if(!av)return 0;return Math.max(1,Math.min(g.perWeek||1,av))}
@@ -1330,7 +1332,7 @@ function renderBook(g,k){
  h+='<label class="numwrap" style="display:flex;flex-direction:column"><span class="sr">Na ktorej strane si skončila: '+esc(g.book||'')+'</span><input class="numin" type="number" inputmode="numeric" min="0" data-a="bookSet" data-id="'+g.id+'" value="'+(e.b===g.bookId&&e.p?e.p:'')+'" placeholder="'+(bookPage(S,g,k)||'strana')+'">'+(g.free?(v>0?'<span class="gsub" style="text-align:center;margin-top:4px;color:var(--accent)">dnes +'+v+' '+plural(v,'strana','strany','strán')+'</span>':''):'<span class="gsub" style="text-align:center;margin-top:4px;color:var(--accent);white-space:nowrap">'+(v>0?'dnes +'+v+' '+plural(v,'strana','strany','strán')+(v>=g.target?' ✓':''):'dnes 0 z '+g.target+' strán')+'</span>')+'</label></div>';
  
  if(fin){var ri=-1;(S.read||[]).forEach(function(r,i){if(r.t===g.book&&r.d===g.finished)ri=i});if(ri>=0){var rr=S.read[ri];h+='<div class="extra"><span class="small" style="font-weight:600;text-align:center">Aká bola?</span>'+starRow('book',ri,rr.r||0)+'<textarea data-a="rateNote" data-k="book" data-id="'+ri+'" rows="2" placeholder="Čo ti v nej utkvelo? (nepovinné)">'+esc(rr.n||'')+'</textarea></div>'}}
- if(fin)h+='<div class="extra"><span class="small" style="font-weight:600;color:var(--accent)">Dočítané! Čo čítaš ďalej?</span><label class="f">Názov knihy<input id="bn-t-'+g.id+'" placeholder="napr. Dvor hmly a zúrivosti"></label><label class="f">Počet strán<input id="bn-p-'+g.id+'" type="number" inputmode="numeric" min="1" placeholder="napr. 626"></label><div class="btnrow"><button class="btn solid" data-a="bookNext" data-id="'+g.id+'">Začať novú knihu</button></div></div>';
+ if(fin)h+='<div class="extra"><span class="small" style="font-weight:600;color:var(--accent)">Dočítané! Čo čítaš ďalej?</span><label class="f">Názov knihy<input id="bn-t-'+g.id+'" placeholder="napr. Dvor hmly a zúrivosti"></label><div class="grid2"><label class="f">Počet strán<input id="bn-p-'+g.id+'" type="number" inputmode="numeric" min="1" placeholder="napr. 626"></label><label class="f">Kde si teraz?<input id="bn-s-'+g.id+'" type="number" inputmode="numeric" min="0" placeholder="0"></label></div><p class="small" style="margin:0">Kým nezačneš novú knihu, čítanie ti nepokazí deň. Nová kniha sa začne rátať od zajtra.</p><div class="btnrow"><button class="btn solid" data-a="bookNext" data-id="'+g.id+'">Začať novú knihu</button><button class="btn" data-a="bookStop" data-id="'+g.id+'">Skončiť s čítaním</button></div></div>';
  if(open){var rl=(S.read||[]);if(rl.length)h+='<div class="extra"><span class="small" style="font-weight:600">Tvoja polička</span>'+rl.map(function(r){return '<div class="row" style="justify-content:space-between;gap:8px"><span class="gsub" style="color:var(--text)">'+esc(r.t)+(r.n?'<br><i style="color:var(--muted)">„'+esc(r.n)+'“</i>':'')+'</span>'+starTxt(r.r)+'</div>'}).join('')+'</div>';h+=noteBlock(g,e)}
  return h+'</div>';
 }
@@ -1673,7 +1675,8 @@ document.addEventListener('click',function(ev){
   case 'listUndo':var lu=goal(id);if(view.undo&&lu){lu.items.splice(view.undo.i,0,view.undo.item);view.undo=null;commit()}break;
   case 'listEdit':view.listEdit=view.listEdit||{};var wasEd=view.listEdit[id];view.listEdit[id]=!wasEd;if(wasEd){var lge=goal(id);lge.items=lge.items.filter(function(x){return (x.t||'').trim()});lge.items.forEach(function(x){x.t=x.t.trim();x.n=(x.n||'').trim()});view.liNote={};commit()}else render();break;
   case 'listAdd':var la=goal(id),lt=document.getElementById('la-t-'+id);if(!lt||!lt.value.trim()){if(lt)lt.focus();break}la.items=la.items||[];la.items.push({t:lt.value.trim(),n:'',done:null});view.open[id]=true;commit();var nf=document.getElementById('la-t-'+id);if(nf)nf.focus();break;
-  case 'bookNext':var bgn=goal(id),bt=(document.getElementById('bn-t-'+id)||{}).value||'',bp=parseInt((document.getElementById('bn-p-'+id)||{}).value,10)||0;if(!bt.trim()){var bi=document.getElementById('bn-t-'+id);if(bi)bi.focus();break}bgn.book=bt.trim();bgn.pages=bp;bgn.bookId='b'+Date.now().toString(36);bgn.bookSince=todayKey();delete bgn.finished;commit();break;
+  case 'bookNext':var bgn=goal(id),bt=(document.getElementById('bn-t-'+id)||{}).value||'',bp=parseInt((document.getElementById('bn-p-'+id)||{}).value,10)||0;if(!bt.trim()){var bi=document.getElementById('bn-t-'+id);if(bi)bi.focus();break}var bT=todayKey(),bs=parseInt((document.getElementById('bn-s-'+id)||{}).value,10)||0;if(bgn.finished){bgn.lastFin=bgn.finished;var gfr=bT;if(bgn.finished<bT){var gf=new Date(bgn.finished+'T12:00:00');gf.setDate(gf.getDate()+1);gfr=gf.toISOString().slice(0,10)}bgn.gaps=bgn.gaps||[];bgn.gaps.push({from:gfr,to:bT})}bgn.book=bt.trim();bgn.pages=bp;bgn.startPage=Math.max(0,bp?Math.min(bs,bp):bs);bgn.gapMig=1;bgn.bookId='b'+Date.now().toString(36);bgn.bookSince=bT;delete bgn.finished;commit();break;
+  case 'bookStop':view.endAsk=id;render();break;
   case 'check':var g=goal(id);setVal(S,k,g,!gval(S,k,g));commit();break;
   case 'cupSet':g=goal(id);var cn=+v,cc=+gval(S,k,g)||0;setVal(S,k,g,cc===cn?cn-1:cn);commit();break;
   case 'inc':g=goal(id);setVal(S,k,g,Math.min(g.target*3,(+gval(S,k,g)||0)+1));commit();break;
