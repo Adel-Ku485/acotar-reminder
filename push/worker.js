@@ -259,6 +259,15 @@ async function checkOne(env, key) {
       return;
     }
   }
+  const wd = new Date(now.day + 'T12:00:00Z').getUTCDay();
+  if (wd === 0 && now.min >= 18 * 60 && now.min < 18 * 60 + 15 && rec.sent.week !== now.day) {
+    const th = TITLES[rec.theme] ? rec.theme : 'base';
+    const r = await sendPush(env, rec.sub, { title: TITLES[th], body: (rec.name ? rec.name + ', t' : 'T') + 'voj týždeň je za tebou 🌅 Pozri sa, ako ti to išlo.' });
+    if (r.status === 404 || r.status === 410) { await env.SUBS.delete(key); return; }
+    rec.sent.week = now.day;
+    await env.SUBS.put(key, JSON.stringify(rec));
+    return;
+  }
   for (const t of rec.times) {
     const [hh, mm] = t.split(':').map(Number), tm = hh * 60 + mm;
     if (now.min < tm || now.min >= tm + 15 || rec.sent[t] === now.day) continue;
