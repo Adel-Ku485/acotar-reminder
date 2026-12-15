@@ -1001,6 +1001,7 @@ function swatch(t){var c=t.c;return '<div class="sw" aria-hidden="true"><i style
 /* ===== Wrapped (rekapitulácia) ===== */
 var WRAP_END={spring:'Ruže pre teba kvitli celý čas. Teraz kvitni ty.',summer:'Adriata ti vzdáva hold. Tarquin dokonca odložil perlu.',autumn:'Aj Beron by uznal, že toto bolo dobré. Potichu.',winter:'Kallias ti nalieva horúcu čokoládu. Zaslúžiš si ju.',dawn:'Thesan zapisuje tvoj príbeh do kroniky úsvitu.',day:'Helion to prepočítal. Výsledok: si úžasná.',night:'Hviezdy si ťa všimli. A Rhys tiež.',base:'Bola to cesta. A je za tebou.'};
 var WRAP_MS=[30,100,365];
+var WDP=['Pondelky','Utorky','Stredy','Štvrtky','Piatky','Soboty','Nedele'];
 function wrapStats(S,to){
  var t=todayKey();if(!to||to>t)to=t;
  var from=S.start,days=0,done=0,run=0,maxRun=0,wd=[0,0,0,0,0,0,0],wdn=[0,0,0,0,0,0,0],hard=null,per={};
@@ -1010,7 +1011,7 @@ function wrapStats(S,to){
   gs.forEach(function(g){if(goalOk(S,k,g)){okN++;per[g.id]=(per[g.id]||0)+1}});
   if(st==='done')done++;
   if(st==='done'||st==='forgiven'){run++;if(run>maxRun)maxRun=run}else if(k<t)run=0;
-  if(k<t){wdn[w]++;if(st==='done')wd[w]++;var r=okN/gs.length;if(!hard||r<hard.r||(r===hard.r&&okN<hard.ok))hard={k:k,r:r,ok:okN,n:gs.length}}
+  if(k<t){wdn[w]++;if(st==='done')wd[w]++;if(st!=='done'&&st!=='forgiven'){var need=gs.filter(function(g){return !isWeekly(g)}),nOk=need.filter(function(g){return goalOk(S,k,g)}).length,nn=need.length||gs.length,r=nOk/nn;if(!hard||r<hard.r||(r===hard.r&&nOk<hard.ok))hard={k:k,r:r,ok:nOk,n:nn}}}
  }
  var best=null;S.goals.forEach(function(g){var n=per[g.id]||0;if(n&&(!best||n>best.n))best={g:g,n:n}});
  if(best&&best.g.type==='count'){var sum=0;for(var k2=from;k2<=to;k2=addDays(k2,1)){if(activeOn(best.g,k2))sum+=(+gval(S,k2,best.g)||0)}best.sum=sum}
@@ -1035,7 +1036,8 @@ function wrapSlides(reason){
  if(st.proj.length)sl.push({h:'<div class="wk">Dokončené projekty</div><div class="ws">'+st.proj.map(function(g){return esc(g.name)}).join('<br>')+'</div><div class="wl">Všetky body odškrtnuté. Do posledného.</div>'});
  if(st.quit)sl.push({h:'<div class="wk">'+esc(st.quit.g.name)+'</div><div class="wn">'+st.quit.n+'</div><div class="wl">'+plural(st.quit.n,'deň','dni','dní')+' si to zvládla. Amren prikyvuje.</div>'});
  if(st.pauseDays)sl.push({h:'<div class="wk">Pauza</div><div class="wn">'+st.pauseDays+'</div><div class="wl">'+plural(st.pauseDays,'deň','dni','dní')+' pauzy. Aj oddych patrí k ceste.</div>'});
- if(st.bw>=0)sl.push({h:'<div class="wk">Tvoj najlepší deň</div><div class="ws">'+WD[st.bw].charAt(0).toUpperCase()+WD[st.bw].slice(1)+'</div><div class="wl">Vtedy bolo splnených '+Math.round(st.br*100)+' % dní. '+(st.bw>=5?'Víkendová hrdinka.':st.bw===0?'Pondelky sa ťa boja.':'Uprostred týždňa nezastaviteľná.')+'</div>'});
+ if(st.bw>=0)sl.push({h:'<div class="wk">Tvoj najsilnejší deň v týždni</div><div class="ws">'+WDP[st.bw]+'</div><div class="wl">'+WDP[st.bw]+' ti vychádzajú na '+Math.round(st.br*100)+' %. '+(st.bw>=5?'Víkendová hrdinka.':st.bw===0?'Pondelky sa ťa boja.':'Uprostred týždňa nezastaviteľná.')+'</div>'});
+ if(!st.hard&&st.days>=7)sl.push({h:'<div class="wk">Najťažší deň</div><div class="ws">Žiadny 💪</div><div class="wl">Každý deň dotiahnutý do konca.</div>'});
  if(st.hard)sl.push({h:'<div class="wk">Najťažší deň</div><div class="ws">'+fmtDay(st.hard.k)+'</div><div class="wl">'+(st.hard.ok?'Len '+st.hard.ok+' z '+st.hard.n+' cieľov.':'Ani jeden cieľ.')+' A predsa si sa na druhý deň vrátila. To je to podstatné.</div>'});
  var un=ACOTAR.filter(function(c){return S.unlocked.indexOf(c.id)>=0});
  if(un.length)sl.push({h:'<div class="wk">Tvoja cesta</div><div class="ws">'+un.length+' '+plural(un.length,'dvor odomknutý','dvory odomknuté','dvorov odomknutých')+'</div><div class="wem">'+un.map(function(c){return EMBLEMS[c.id]?'<span style="width:46px;height:46px;border-radius:50%;background:'+c.c.bg+';border:1px solid '+c.c.border+';display:inline-flex;align-items:center;justify-content:center">'+emblem(c.id,36,embCol(c),false,3)+'</span>':''}).join('')+'</div><div class="wl">Teraz si na: '+esc(t.name)+'.</div>'});
