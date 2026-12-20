@@ -515,7 +515,7 @@ function gval(S,k,g){if(g.mode==='list')return listInfo(g,k).today;var e=entry(S
 function gdone(S,k,g){if(g.bookId&&(g.finished===k||g.lastFin===k))return true;if(g.mode==='list'){var li=listInfo(g,k);return li.R===0||li.today>=li.need}var v=gval(S,k,g);return g.type==='count'?(+v||0)>=(g.min||g.target):!!v}
 function weekStart(k){return addDays(k,-wdOf(k))}
 function weekCount(S,g,k,through){var ws=weekStart(k),n=0;for(var i=0;i<7;i++){var d=addDays(ws,i);if(through&&d>through)break;if(!activeOn(g,d))continue;if(gdone(S,d,g))n++}return n}
-function weekTarget(g,k){var ws=weekStart(k),from=(g.since&&g.since>ws)?g.since:ws,SS=(typeof S!=='undefined')?S:null,av=0;for(var i=wdOf(from);i<7;i++){if(!(SS&&pausedGoal(SS,g,addDays(ws,i))))av++}if(!av)return 0;return Math.max(1,Math.min(g.perWeek||1,av))}
+function weekTarget(g,k){var ws=weekStart(k);if(g.since&&g.since>ws&&g.since<=addDays(ws,6))return 0;var from=(g.since&&g.since>ws)?g.since:ws,SS=(typeof S!=='undefined')?S:null,av=0;for(var i=wdOf(from);i<7;i++){if(!(SS&&pausedGoal(SS,g,addDays(ws,i))))av++}if(!av)return 0;return Math.max(1,Math.min(g.perWeek||1,av))}
 function quitMisses(S,g,k){var ws=weekStart(k),n=0,t=todayKey();for(var i=0;i<7;i++){var d=addDays(ws,i);if(d>k)break;if(d>=t)break;if(!activeOn(g,d)||d<S.start||g.days.indexOf(wdOf(d))<0)continue;if(!gdone(S,d,g))n++}return n}
 function weekSum(S,g,k,through){var ws=weekStart(k),n=0;for(var i=0;i<7;i++){var d=addDays(ws,i);if(through&&d>through)break;if(!activeOn(g,d))continue;n+=(+gval(S,d,g)||0)}return n}
 function bookPage(S,g,before){var mx=g.startPage||0;for(var d in S.log){if(before&&d>=before)continue;var e=S.log[d].g&&S.log[d].g[g.id];if(e&&e.b===g.bookId&&(+e.p||0)>mx)mx=+e.p}return mx}
@@ -888,7 +888,7 @@ function clashes(c,shown){if(!c)return true;var t=c.trim(),nm=function(x){return
 function quip(gs,k,t){
  if(!gs.length)return '';
  var shown=shownLines(k);
- var allDone=gs.every(function(g){return isWeekly(g)?(gdone(S,k,g)||weekCount(S,g,k)>=weekTarget(g,k)):gdone(S,k,g)});
+ var allDone=gs.every(function(g){return isWeekly(g)?goalOk(S,k,g)&&(gdone(S,k,g)||weekCount(S,g,k)>=weekTarget(g,k)):gdone(S,k,g)});
  if(allDone)return clashes(t.done,shown)?'Deň splnený. ✨':t.done;
  if(status(S,k)==='done')return 'Na dnes to stačí. Týždenný cieľ dobehneš iný deň.';
  var w=gs.filter(function(g){return g.kind==='water'})[0];
@@ -1382,7 +1382,7 @@ function renderGoal(g,k,t){
  else sub=pickLine(g,k)||(!isWeekly(g)&&g.days.length<7?g.days.map(function(d){return WDS[d]}).join(' '):'');
  if(num&&g.min)sub+=(sub?' · ':'')+'minimum '+g.min+(g.unit?' '+esc(g.unit):'');
  var wk='';
- if(isWeekly(g)){var wc=weekCount(S,g,k),wt=weekTarget(g,k);wk='<span class="cups" aria-hidden="true">';for(var wi=0;wi<wt;wi++)wk+='<i class="cup wk'+(wi<wc?' on':'')+'"></i>';wk+='</span>';var wline=(wc>=wt?'Týždeň splnený! ':'')+wc+' / '+wt+' tento týždeň';if(m==='choice'&&v&&e.c)sub=wline+' · Dnes: '+esc(e.c);else if(!v&&wc<wt&&!e.note)sub=wline+'</span><span class="gsub">'+pickLine(g,k);else sub=wline+(e.note?' · '+esc(e.note):'')}
+ if(isWeekly(g)){var wc=weekCount(S,g,k),wt=weekTarget(g,k);wk='<span class="cups" aria-hidden="true">';for(var wi=0;wi<wt;wi++)wk+='<i class="cup wk'+(wi<wc?' on':'')+'"></i>';wk+='</span>';var wleft=Math.max(0,wt-wc),wdays=6-wdOf(k)+(v?0:1),wline;if(!wt)wline='Od pondelka '+(g.perWeek||3)+'× týždenne · tento týždeň voľno';else if(wc>=wt)wline='Týždeň splnený! '+wc+' / '+wt+' tento týždeň';else if(!goalOk(S,k,g))wline='⚠️ Tento týždeň už '+wt+'× nestihneš ('+wc+' / '+wt+')';else if(wleft>=wdays&&wleft>0)wline='Pozor: ešte '+wleft+'× a ostáva '+wdays+' '+plural(wdays,'deň','dni','dní')+' · '+wc+' / '+wt;else wline=wc+' / '+wt+' tento týždeň';if(m==='choice'&&v&&e.c)sub=wline+' · Dnes: '+esc(e.c);else if(!v&&wc<wt&&!e.note)sub=wline+'</span><span class="gsub">'+pickLine(g,k);else sub=wline+(e.note?' · '+esc(e.note):'')}
  var full=num&&g.min&&(+v||0)>=g.target,cupsRow='';
  var h='<div class="card"><div class="row"><button class="gtap grow" data-a="toggleOpen" data-id="'+g.id+'" aria-expanded="'+(open?'true':'false')+'"><span class="gname">'+catIcon(g)+(emoPre(e))+esc(g.name)+(num&&g.kind!=='water'?' <span style="font-size:12px;font-weight:500;color:var(--accent);white-space:nowrap">'+disp+' / '+g.target+(g.unit?' '+esc(g.unit):'')+'</span>':'')+(full?' <span aria-label="plný cieľ" style="color:var(--streak)">★</span>':'')+'</span><span class="gsub">'+sub+'</span>'+wk;
  if(num){
