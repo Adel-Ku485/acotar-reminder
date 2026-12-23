@@ -808,6 +808,7 @@ function applyTheme(){
 var skyPending=false;
 function render(){
  applyTheme();
+ if(!view.wrap&&S.onboarded&&!view.toast&&!view.onb&&!view.sheet&&!view.pause&&!view._wpT&&typeof wrapPending==='function'){var wp0=wrapPending();if(wp0&&wp0.kind==='target'){view._wpT=1;setTimeout(function(){view._wpT=0;if(!view.wrap&&!view.toast&&!view.onb&&wrapPending())openWrap(wp0)},1200)}}
  if(!view.wkModal&&S.onboarded&&wkShow(todayKey())&&!view.toast&&!view.onb&&!view.sheet&&!view.pause&&!view.bkModal&&!view.pzConfirm&&!view.wrap&&!skyPending){view.wkModal=true;view.wkShown=false}
  if(skyPending&&!view.toast){skyPending=false;setTimeout(function(){showBanner('Nočná obloha odomknutá! 🌌','Tvoj kalendár sa zmenil na hviezdy. Klasický nájdeš hore v Kalendári.');try{launchConfetti('happy')}catch(e){}},700)}
  var a=document.getElementById('app');
@@ -1050,7 +1051,7 @@ function wrapSlides(reason){
 }
 function wrapPending(){
  if(!S.onboarded)return null;var seen=S.wrapSeen||[],t=todayKey();
- if(S.target&&/^\d{4}-\d{2}-\d{2}$/.test(S.target.date||'')&&S.target.date<=t&&S.target.date>=S.start&&seen.indexOf('t:'+S.target.date)<0)return {kind:'target',id:'t:'+S.target.date,label:S.target.label,to:S.target.date};
+ if(S.target&&/^\d{4}-\d{2}-\d{2}$/.test(S.target.date||'')&&S.target.date<=t&&S.target.date>=S.start&&seen.indexOf('t:'+S.target.date)<0&&(S.target.date<t||(function(){var st=status(S,t);return st==='done'||st==='forgiven'||NOW().getHours()>=21})()))return {kind:'target',id:'t:'+S.target.date,label:S.target.label,to:S.target.date};
  var inC=daysDiff(S.start,t)+1;for(var i=WRAP_MS.length-1;i>=0;i--){if(inC>=WRAP_MS[i]&&seen.indexOf('m:'+WRAP_MS[i])<0){return {kind:'ms',id:'m:'+WRAP_MS[i],n:WRAP_MS[i]}}}
  return null;
 }
