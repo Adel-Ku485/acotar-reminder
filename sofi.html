@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dotazník pre Sofi ✨</title>
+<style>
+:root{--bg:#171329;--card:#221c3b;--line:#3a3160;--text:#f4efff;--muted:#b9afd6;--acc:#ff9ec4;--acc2:#c9a6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#2e2452,#171329 60%);color:var(--text);font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 30px/1.15 Georgia,serif;margin:6px 0 8px}.lead{color:var(--muted);margin:0 0 20px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px}
+.q h2{font-size:16px;margin:0 0 4px}.q p{color:var(--muted);font-size:13px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#2a1030;font-weight:600}
+input[type=text],textarea{width:100%;margin-top:10px;border-radius:14px;border:1.5px solid var(--line);background:#1a1531;color:var(--text);padding:11px 13px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+.num{display:inline-block;color:var(--acc2);font-weight:700;margin-right:6px}
+.send{position:sticky;bottom:12px;margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.btn{border:0;border-radius:16px;padding:15px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.btn.main{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#2a1030}.btn.alt{background:#2a2348;color:var(--text);border:1px solid var(--line)}
+#ok{text-align:center;color:var(--acc2);min-height:22px;font-weight:600}
+.prog{height:6px;border-radius:6px;background:#2a2348;margin:0 0 18px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+</style></head><body><main>
+<div class="prog" aria-hidden="true"><i id="bar"></i></div>
+<span style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);font-weight:700">Tajný projekt ✨</span>
+<h1>Ahoj Sofi!</h1>
+<p class="lead">Vyrábame appku na návyky a chceme pre teba vymyslieť vlastnú tému – farby, príbeh, odmeny a hlášky presne podľa teba. Zaberie to asi 3 minúty. Vyber, čo sedí (pokojne aj viac možností), a na konci to pošli späť. 💌</p>
+<div id="qs"></div>
+<div class="send"><div id="ok" role="status"></div><button class="btn main" id="send">Poslať odpovede 💌</button><button class="btn alt" id="copy">Len skopírovať</button></div>
+</main>
+<script>
+var Q=[
+ {id:'svet',t:'Do akého sveta by si sa najradšej presťahovala?',p:'Kniha, film, hra… alebo len pocit.',o:['Rokfort / čarodejníci','Stredozem / elfovia','Pod more / ostrov','Vesmír a hviezdy','Anime svet','Rozprávkový les','Mesto plné svetiel','Hororový / tajomný'],other:'Alebo napíš vlastný…'},
+ {id:'fandom',t:'Tvoja obľúbená kniha, seriál, film alebo hra?',p:'Napíš aj viac, čím konkrétnejšie, tým lepšie.',text:'napr. Wednesday, Minecraft, Percy Jackson…'},
+ {id:'volno',t:'Keď máš voľno, najradšej…',o:['čítam','hrám hry','pozerám seriály','športujem','kreslím / tvorím','hudba / spievam','zvieratá','pečiem / varím','som vonku','s kamošmi']},
+ {id:'tvor',t:'Ktoré zvieratko alebo stvorenie ti je najbližšie?',o:['mačka','pes','kôň','líška','sova','drak','jednorožec','vlk','motýľ','mačací drak 😄'],other:'Iné zvieratko…'},
+ {id:'nalada',t:'Aká by mala byť nálada appky?',o:['roztomilá a pastelová','tajomná a tmavá','farebná a hravá','jednoduchá a čistá','cool a štýlová']},
+ {id:'farby',t:'Tvoje obľúbené farby?',o:['ružová','fialová','modrá','tyrkysová','zelená','žltá','oranžová','červená','čierna','biela','zlatá','strieborná']},
+ {id:'motiv',t:'Čo ťa motivuje najviac?',p:'Vyber aj viac.',o:['zbierať odznaky','príbeh, ktorý sa odomyká','vidieť čísla a pokrok','vtipné hlášky','roztomilé odmeny','zvieratko, o ktoré sa starám','súťažiť (aj sama so sebou)']},
+ {id:'ciele',t:'Na čo by si appku používala?',o:['pohyb / šport','piť viac vody','učenie / škola','spánok','čítanie','menej mobilu','zdravšie jedlo','starostlivosť o seba','upratovanie','kreslenie / hudba']},
+ {id:'ton',t:'Ako by sa s tebou mala appka rozprávať?',o:['milo a povzbudivo','ako najlepšia kamoška','sarkasticky 😏','ako prísny tréner','tajomne, ako príbeh']},
+ {id:'sen',t:'Niečo, čo by si v appke chcela mať?',p:'Hocičo, aj šialený nápad.',text:'Píš sem…',area:1}
+];
+var A={},box=document.getElementById('qs');
+Q.forEach(function(q,i){var d=document.createElement('section');d.className='q';var h='<h2><span class="num">'+(i+1)+'</span>'+q.t+'</h2>'+(q.p?'<p>'+q.p+'</p>':'');
+ if(q.o){h+='<div class="chips" role="group" aria-label="'+q.t+'">'+q.o.map(function(x){return '<button type="button" class="chip" aria-pressed="false" data-q="'+q.id+'">'+x+'</button>'}).join('')+'</div>'}
+ if(q.text||q.other){h+=q.area?'<textarea data-t="'+q.id+'" placeholder="'+(q.text||q.other)+'"></textarea>':'<input type="text" data-t="'+q.id+'" placeholder="'+(q.text||q.other)+'">'}
+ d.innerHTML=h;box.appendChild(d)});
+function prog(){var n=Q.filter(function(q){var a=A[q.id];return (a&&a.length)||(document.querySelector('[data-t="'+q.id+'"]')||{}).value}).length;document.getElementById('bar').style.width=(n/Q.length*100)+'%'}
+box.addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;var id=c.getAttribute('data-q'),v=c.textContent,on=c.getAttribute('aria-pressed')!=='true';c.setAttribute('aria-pressed',on);A[id]=A[id]||[];if(on)A[id].push(v);else A[id]=A[id].filter(function(x){return x!==v});prog()});
+box.addEventListener('input',prog);
+function summary(){var out=['✨ Sofi – dotazník k téme appky ✨',''];Q.forEach(function(q,i){var a=(A[q.id]||[]).slice(),t=document.querySelector('[data-t="'+q.id+'"]');if(t&&t.value.trim())a.push(t.value.trim());out.push((i+1)+'. '+q.t);out.push('→ '+(a.length?a.join(', '):'—'));out.push('')});return out.join('\n')}
+var ok=document.getElementById('ok');
+function copy(t){return (navigator.clipboard&&navigator.clipboard.writeText)?navigator.clipboard.writeText(t):Promise.reject()}
+document.getElementById('send').onclick=function(){var t=summary();if(navigator.share){navigator.share({title:'Sofi – dotazník',text:t}).then(function(){ok.textContent='Odoslané, ďakujem! 💌'},function(){})}else copy(t).then(function(){ok.textContent='Skopírované – vlož to Adel do správy 💌'},function(){ok.textContent='Kopírovanie nevyšlo, skús Len skopírovať.'})};
+document.getElementById('copy').onclick=function(){copy(summary()).then(function(){ok.textContent='Skopírované – vlož to Adel do správy 💌'},function(){ok.textContent='Nepodarilo sa skopírovať.'})};
+</script></body></html>
