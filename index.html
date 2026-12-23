@@ -1414,9 +1414,10 @@ function renderGoal(g,k,t){
  }
  h+='</div>'+cupsRow;
  var showChoice=m==='choice'&&g.options&&g.options.length&&(open||(v&&!e.c));
+ if(showChoice&&e.c)h+='';
  if(showChoice){
   h+='<div class="extra"><span class="small">Čo bolo dnes na programe?</span><div class="chips" role="group" aria-label="Čo bolo na programe">';
-  g.options.forEach(function(o){h+='<button class="chip'+(e.c===o?' on':'')+'" data-a="choose" data-id="'+g.id+'" data-v="'+esc(o)+'" aria-pressed="'+(e.c===o?'true':'false')+'">'+esc(o)+'</button>'});
+  var csel=e.c?String(e.c).split(', '):[];g.options.forEach(function(o){var on=csel.indexOf(o)>=0;h+='<button class="chip'+(on?' on':'')+'" data-a="choose" data-id="'+g.id+'" data-v="'+esc(o)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(o)+'</button>'});
   h+='</div></div>';
  }
  if(open){
@@ -1715,7 +1716,7 @@ document.addEventListener('click',function(ev){
   case 'cupSet':g=goal(id);var cn=+v,cc=+gval(S,k,g)||0;setVal(S,k,g,cc===cn?cn-1:cn);commit();break;
   case 'inc':g=goal(id);setVal(S,k,g,Math.min(g.target*3,(+gval(S,k,g)||0)+1));commit();break;
   case 'dec':g=goal(id);setVal(S,k,g,Math.max(0,(+gval(S,k,g)||0)-1));commit();break;
-  case 'choose':g=goal(id);S.log[k]=S.log[k]||{g:{}};var ce=S.log[k].g[id]||{v:false,note:'',e:''};ce.c=v;ce.v=true;S.log[k].g[id]=ce;commit();break;
+  case 'choose':g=goal(id);S.log[k]=S.log[k]||{g:{}};var ce=S.log[k].g[id]||{v:false,note:'',e:''},cl=ce.c?String(ce.c).split(', '):[],ci=cl.indexOf(v);if(ci>=0)cl.splice(ci,1);else cl.push(v);cl.sort(function(a,b){return g.options.indexOf(a)-g.options.indexOf(b)});ce.c=cl.join(', ');ce.v=true;S.log[k].g[id]=ce;view.open[id]=true;commit();break;
   case 'onbStart':startOnboarding(+(v||1));break;
   case 'toggleOpen':view.open[id]=!view.open[id];render();break;
   case 'mood':g=goal(id);S.log[k]=S.log[k]||{g:{}};var em2=S.log[k].g[id]||{v:g.type==='count'?0:false,note:'',e:''};em2.m=em2.m===v?'':v;S.log[k].g[id]=em2;commit();break;
