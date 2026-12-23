@@ -360,7 +360,7 @@ var THEMES=[
 ];
 var ACOTAR=THEMES.filter(function(t){return t.pack==='acotar'});
 /* ===== Kategórie a návrhy cieľov ===== */
-var EX_OPTS=['chôdza','turistika','beh','fitko','pilates','joga','domáce cvičenie','bicykel','plávanie','tanec','iné'];
+var EX_OPTS=['chôdza','turistika','beh','fitko','pilates','joga','domáce cvičenie','bicykel','plávanie','tanec','upratovanie','iné'];
 var EX_OLD=['chôdza','beh','joga','posilňovňa','pilates','domáci tréning','turistika','bicykel','tanec','plávanie','lyžovanie','iné'];
 var ALT_MIN=[{l:'Minúty',mode:'duration'},{l:'Odškrtnúť',mode:'check'}];
 var CATS=[
@@ -492,7 +492,8 @@ function normalize(s){
  if(!Array.isArray(s.phases)){s.phases=[0];var bb=s.best||0;for(var pi=1;pi<7;pi++)if(bb>=phaseAt(s,pi))s.phases.push(pi)}
  if(!s.log||typeof s.log!=='object')s.log={};
  if(s.onboarded===false&&(s.goals.length||Object.keys(s.log).length))s.onboarded=true;
- s.goals.forEach(function(g){if(g.options&&g.options.indexOf('posilňovňa')>=0){var nw=EX_OPTS.slice(0,-1);g.options.forEach(function(x){if(EX_OLD.indexOf(x)<0&&nw.indexOf(x)<0&&x!=='iné')nw.push(x)});nw.push('iné');g.options=nw}});
+ s.goals.forEach(function(g){if(g.kind==='exercise'&&g.options&&g.options.indexOf('upratovanie')<0&&g.options.indexOf('tanec')>=0){var ii=g.options.indexOf('iné');if(ii<0)g.options.push('upratovanie');else g.options.splice(ii,0,'upratovanie')}
+ if(g.options&&g.options.indexOf('posilňovňa')>=0){var nw=EX_OPTS.slice(0,-1);g.options.forEach(function(x){if(EX_OLD.indexOf(x)<0&&nw.indexOf(x)<0&&x!=='iné')nw.push(x)});nw.push('iné');g.options=nw}});
  s.goals.forEach(function(g){if(!g.since&&/^g[0-9a-z]{6,}$/.test(g.id)){var ts=parseInt(g.id.slice(1),36);if(ts>1.5e12&&ts<4e12)g.since=keyOf(new Date(ts))}});
  bookGapMig(s);return s;
 }
