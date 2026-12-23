@@ -477,6 +477,7 @@ function defaultState(){
   goals:[],onboarded:false,
   log:{}};
 }
+function chgMig(s){(s.goals||[]).forEach(function(g){if(g.chg||!g.since)return;var d=new Date(g.since+'T12:00:00');d.setDate(d.getDate()-1);var pv=d.toISOString().slice(0,10);if((s.goals||[]).some(function(o){return o!==g&&o.until===pv&&o.name===g.name}))g.chg=1})}
 function bookGapMig(s){(s.goals||[]).forEach(function(g){if(!g.bookId||g.gapMig||!g.bookSince)return;g.gapMig=1;var best='';(s.read||[]).forEach(function(r){if(r.t!==g.book&&r.d&&r.d<g.bookSince&&r.d>best)best=r.d});if(best){var d=new Date(best+'T12:00:00');d.setDate(d.getDate()+1);var f=d.toISOString().slice(0,10);if(f<=g.bookSince){g.gaps=g.gaps||[];g.gaps.push({from:f,to:g.bookSince});g.lastFin=best}}})}
 function normalize(s){
  var d=defaultState();
@@ -495,7 +496,7 @@ function normalize(s){
  s.goals.forEach(function(g){if(g.kind==='exercise'&&g.options&&g.options.indexOf('upratovanie')<0&&g.options.indexOf('tanec')>=0){var ii=g.options.indexOf('iné');if(ii<0)g.options.push('upratovanie');else g.options.splice(ii,0,'upratovanie')}
  if(g.options&&g.options.indexOf('posilňovňa')>=0){var nw=EX_OPTS.slice(0,-1);g.options.forEach(function(x){if(EX_OLD.indexOf(x)<0&&nw.indexOf(x)<0&&x!=='iné')nw.push(x)});nw.push('iné');g.options=nw}});
  s.goals.forEach(function(g){if(!g.since&&/^g[0-9a-z]{6,}$/.test(g.id)){var ts=parseInt(g.id.slice(1),36);if(ts>1.5e12&&ts<4e12)g.since=keyOf(new Date(ts))}});
- bookGapMig(s);return s;
+ bookGapMig(s);chgMig(s);return s;
 }
 function isWeekly(g){return g.freq==='week'}
 function activeOn(g,k){return (!g.since||g.since<=k)&&(!g.until||k<=g.until)&&(!g.due||k<=g.due)}
@@ -516,7 +517,7 @@ function gval(S,k,g){if(g.mode==='list')return listInfo(g,k).today;var e=entry(S
 function gdone(S,k,g){if(g.bookId&&(g.finished===k||g.lastFin===k))return true;if(g.mode==='list'){var li=listInfo(g,k);return li.R===0||li.today>=li.need}var v=gval(S,k,g);return g.type==='count'?(+v||0)>=(g.min||g.target):!!v}
 function weekStart(k){return addDays(k,-wdOf(k))}
 function weekCount(S,g,k,through){var ws=weekStart(k),n=0;for(var i=0;i<7;i++){var d=addDays(ws,i);if(through&&d>through)break;if(!activeOn(g,d))continue;if(gdone(S,d,g))n++}return n}
-function weekTarget(g,k){var ws=weekStart(k);if(g.since&&g.since>ws&&g.since<=addDays(ws,6))return 0;var from=(g.since&&g.since>ws)?g.since:ws,SS=(typeof S!=='undefined')?S:null,av=0;for(var i=wdOf(from);i<7;i++){if(!(SS&&pausedGoal(SS,g,addDays(ws,i))))av++}if(!av)return 0;return Math.max(1,Math.min(g.perWeek||1,av))}
+function weekTarget(g,k){var ws=weekStart(k);if(g.chg&&g.since&&g.since>ws&&g.since<=addDays(ws,6))return 0;var from=(g.since&&g.since>ws)?g.since:ws,SS=(typeof S!=='undefined')?S:null,av=0;for(var i=wdOf(from);i<7;i++){if(!(SS&&pausedGoal(SS,g,addDays(ws,i))))av++}if(!av)return 0;return Math.max(1,Math.min(g.perWeek||1,av))}
 function quitMisses(S,g,k){var ws=weekStart(k),n=0,t=todayKey();for(var i=0;i<7;i++){var d=addDays(ws,i);if(d>k)break;if(d>=t)break;if(!activeOn(g,d)||d<S.start||g.days.indexOf(wdOf(d))<0)continue;if(!gdone(S,d,g))n++}return n}
 function weekSum(S,g,k,through){var ws=weekStart(k),n=0;for(var i=0;i<7;i++){var d=addDays(ws,i);if(through&&d>through)break;if(!activeOn(g,d))continue;n+=(+gval(S,d,g)||0)}return n}
 function bookPage(S,g,before){var mx=g.startPage||0;for(var d in S.log){if(before&&d>=before)continue;var e=S.log[d].g&&S.log[d].g[g.id];if(e&&e.b===g.bookId&&(+e.p||0)>mx)mx=+e.p}return mx}
@@ -526,9 +527,10 @@ function status(S,k){
  var t=todayKey();
  if(k>t)return 'future';
  if(k<S.start)return 'before';
- var gs=goalsFor(S,k);
+ var gs=goalsFor(S,k).filter(function(g){return !(isWeekly(g)&&weekTarget(g,k)===0)});
  if(!gs.length)return 'none';
  var n=0,raw=0;gs.forEach(function(g){if(goalOk(S,k,g))n++;if(gdone(S,k,g))raw++});
+ if(n===gs.length&&raw===0&&gs.every(isWeekly))return 'none';
  if(n===gs.length)return 'done';
  if(entry(S,k).forgiven)return 'forgiven';
  var any=raw>0;
@@ -835,6 +837,10 @@ function weekQuip(k){var w=weekInfo(k);return w.done<=2?'Nie každý týždeň j
 function renderWeekModal(){var k=todayKey(),w=weekInfo(k),ws=weekStart(k),an=view.wkShown?'':' pop';view.wkShown=true;var W1=['Po','Ut','St','Št','Pi','So','Ne'],dots='';
  for(var i=0;i<7;i++){var d=addDays(ws,i),st=d<S.start?'pre':status(S,d),ok=st==='done'||st==='forgiven';dots+='<span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)"><span style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;'+(ok?'background:var(--accent);color:var(--onAccent)':st==='partial'?'background:color-mix(in srgb,var(--accent) 35%,transparent)':'border:1.5px solid var(--border)')+'">'+(ok?'✓':'')+'</span>'+W1[i]+'</span>'}
  return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="wkt"><div class="in'+an+'" style="text-align:center"><span class="small" style="letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--accent)">Tvoj týždeň</span><h1 id="wkt" style="font-size:44px;margin:4px 0 2px;color:var(--streak)">'+w.done+' z 7</h1><p class="small" style="margin:0 0 12px">'+plural(w.done,'splnený deň','splnené dni','splnených dní')+'</p><div class="row" style="justify-content:space-between;margin:0 0 12px">'+dots+'</div>'+(w.best?'<p class="small" style="margin:0 0 4px">Najvernejší cieľ: <b style="color:var(--text)">'+esc(w.best.g.name)+'</b> · '+w.best.ok+' z '+w.best.n+'</p>':'')+'<p class="quip" style="margin:8px 0 14px">'+esc(w.done===7?'Celý týždeň! 🎉 '+weekQuip(k):weekQuip(k))+'</p>'+((function(){var st=status(S,k);return st!=='done'&&st!=='forgiven'&&w.done<7})()?'<p class="small" style="margin:-6px 0 12px;font-weight:600;color:var(--accent)">Nedeľa ešte môže byť siedma ✨</p>':'')+'<button class="btn solid" style="width:100%" data-a="wkSeen">Pekne ✨</button></div></div>'}
+var deferredInstall=null;try{window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;try{render()}catch(x){}})}catch(e){}
+function isStandalone(){try{return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)}catch(e){return false}}
+function a2hsBanner(){if(isStandalone()||S.a2hsSeen)return '';var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+ return '<div class="card" style="margin-bottom:12px;border:1.5px solid var(--accent)"><div class="row" style="gap:12px;align-items:flex-start"><span style="display:inline-flex;color:var(--accent);margin-top:2px" aria-hidden="true">'+svg('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',24,2)+'</span><span class="grow"><span class="gname" style="font-size:15px">Pridaj si appku na plochu</span><span class="gsub">'+(ios?'V Safari ťukni dole na <b>Zdieľať</b> '+svg('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7h14v-7"/>',14,2)+' › <b>Pridať na plochu</b>.':(deferredInstall?'Jedným ťuknutím si ju nainštaluješ ako appku.':'V menu prehliadača (⋮) vyber <b>Pridať na plochu</b> alebo <b>Inštalovať appku</b>.'))+' Otvorí sa na celú obrazovku a budú ti chodiť upozornenia.'+(!ios&&deferredInstall?'<br><button class="btn solid" style="margin-top:8px" data-a="a2hsInstall">Inštalovať</button>':'')+'</span></span><button class="iconbtn" style="width:32px;height:32px;flex-shrink:0" data-a="a2hsSeen" aria-label="Skryť">'+svg('<path d="M6 6l12 12M18 6L6 18"/>',14)+'</button></div></div>'}
 function greet(){var h=NOW().getHours(),i=h<10?0:h<18?1:2,G=GREET[S.theme];return (G?G[i]:['Dobré ránko','Ahojky','Krásny večer'][i])+(S.name?', '+esc(S.name):'')}
 function header(sub){
  var t=themeById(S.theme);
@@ -873,6 +879,7 @@ function renderToday(){
  h+='<div class="small" style="margin-top:8px;display:flex;align-items:center;gap:6px;color:var(--muted)">'+svg('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',15,2)+'<span>'+(ti.mode==='to'?'<b style="color:var(--stat1);font-weight:700">'+ti.n+'</b> '+plural(ti.n,'deň','dni','dní')+' do '+esc(ti.label):ti.mode==='day'?'<b style="color:var(--stat1);font-weight:700">Dnes</b> '+(ti.label==='Vianoc'?'sú Vianoce 🎄':'je ten deň 🎉'):'<b style="color:var(--stat1);font-weight:700">'+ti.n+'</b> '+plural(ti.n,'deň','dni','dní')+' vo výzve')+'</span></div></div>';
  // goals
  var gs=goalsFor(S,k);
+ if(isToday)h+=a2hsBanner();
  h+='<div class="row" style="justify-content:space-between;margin-top:4px"><h2>'+(isToday?'Dnešné ciele':'Ciele')+'</h2><span class="small">'+WD[wdOf(k)]+' '+fmtDay(k)+'</span></div>';
  if(!activeGoals(S).length)h+='<div class="card stack" style="text-align:center;padding:22px;align-items:center"><span class="gname">Zatiaľ žiadne ciele</span><span class="small">Vyber si 1 až 3 a ideme na to.</span><button class="btn solid" data-a="onbStart" data-v="2">Vybrať ciele</button></div>';
  var pzG=pausedFor(S,k);
@@ -1314,6 +1321,7 @@ function renderSettings(){
  var pzA=pauseFor(S,todayKey());h+='<button class="srow" data-a="pauseOpen"><span style="font-size:19px;width:20px;text-align:center">🌙</span>Pauza<span class="sv">'+(pzA?'do '+fmtDay(pzA.to):'vypnutá')+'</span>'+chev+'</button>';
  h+='<button class="srow" data-a="sub" data-v="push">'+svg('<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>',20,2)+'Upozornenia<span class="sv">'+pv+'</span>'+chev+'</button>';
  h+='<button class="srow" data-a="sub" data-v="backup">'+svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',20,2)+'Záloha dát<span class="sv"'+(!(S.bk&&S.bk.on)&&(lb===null||lb>7)||(S.bk&&S.bk.on&&S.bk.err)?' style="color:var(--streak)"':'')+'>'+(S.bk&&S.bk.on?(S.bk.err?'nepodarila sa':'automaticky ✓'):lb===null?'zatiaľ žiadna':lb===0?'dnes':lb===1?'včera':'pred '+lb+' dňami')+'</span>'+chev+'</button>';
+ h+='<button class="srow" data-a="invite">'+svg('<path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 3v12M8 7l4-4 4 4"/>',20,2)+'Pozvi niekoho<span class="sv">'+(view.invMsg||'')+'</span>'+chev+'</button>';
  h+='<button class="srow" data-a="howItWorks">'+svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',20,2)+'Ako appka funguje<span class="sv"></span>'+chev+'</button>';
  h+='</div>';
  return h+'</div></div>';
@@ -1468,7 +1476,7 @@ function saveGoalFromForm(id){
  var retro=$('gf-retro')&&$('gf-retro').checked;
  if(ruleChanged&&og.since!==T0&&!retro){
   var ng={};for(var kk in og)ng[kk]=og[kk];for(var kk2 in data)ng[kk2]=data[kk2];
-  ng.id='g'+Date.now().toString(36);ng.since=T0;delete ng.until;og.until=addDays(T0,-1);
+  ng.id='g'+Date.now().toString(36);ng.since=T0;ng.chg=1;delete ng.until;og.until=addDays(T0,-1);
   if(S.log[T0]&&S.log[T0].g&&S.log[T0].g[og.id]){S.log[T0].g[ng.id]=S.log[T0].g[og.id];delete S.log[T0].g[og.id]}
   S.goals.splice(S.goals.indexOf(og)+1,0,ng);
  } else {for(var kk3 in data)og[kk3]=data[kk3]}
@@ -1730,6 +1738,10 @@ document.addEventListener('click',function(ev){
   case 'pauseExtend':(function(){var T=todayKey(),cur=pauseFor(S,T),src=cur||pauseEndedYesterday(S,T);if(!src)return;var ids=activeGoals(S).map(function(g){return g.id});
    view.pauseSel=src.goals==='all'?'all':src.goals.filter(function(id){return ids.indexOf(id)>=0});view.pauseExt=cur?'last':'after';view.pauseLen=3;view.pause=true;view.pauseShown=false;view.sheet=false;render()})();break;
   case 'pzSeen':S.pzSeen=todayKey();commit();break;
+  case 'a2hsSeen':S.a2hsSeen=1;commit();break;
+  case 'a2hsInstall':if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(r){if(r&&r.outcome==='accepted'){S.a2hsSeen=1;commit()}deferredInstall=null;render()})}break;
+  case 'invite':(function(){var url=location.origin+location.pathname,txt='Skús túto appku na návyky ✨ Otvor odkaz a pridaj si ju na plochu (iPhone: Safari › Zdieľať › Pridať na plochu, Android: Chrome › ⋮ › Inštalovať).';
+   if(navigator.share){navigator.share({title:'Personal reminder',text:txt,url:url}).catch(function(){})}else{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt+' '+url):Promise.reject()).then(function(){view.invMsg='odkaz skopírovaný ✓';render()},function(){view.invMsg=url;render()})}})();break;
   case 'wkSeen':S.wkSeen=todayKey();view.wkModal=false;commit();break;
   case 'pauseEndNo':view.pzConfirm=false;render();break;
   case 'pauseClose':if(el.tagName==='DIV'&&ev.target!==el)break;view.pause=false;render();break;
