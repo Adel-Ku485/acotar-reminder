@@ -12,6 +12,7 @@ const LINES = {
   dawn:   ['Ešte {n}. Thesan verí v teba.', 'Ešte {n}. Deň ešte nekončí.', 'Ešte {n}. Aj úsvit prichádza po kúskoch.', 'Ešte {n}. Thesan by to vyliečil. Ty to dokončíš.', 'Ešte {n}. Obloha sa ešte farbí. Stihneš to.', 'Ešte {n}. Dvor úsvitu je trpezlivý. Ale nie nekonečne.', 'Ešte {n}. Malé svetlo, veľký rozdiel.', 'Ešte {n}. Nový začiatok môže byť aj o piatej poobede.'],
   day:    ['Ešte {n}. Helion to prepočítal: stihneš to.', 'Ešte {n}. Slnko ešte nezapadlo.', 'Ešte {n}. Helion má na to vzorec. Ty máš vôľu.', 'Ešte {n}. Knižnica počká, ciele nie.', 'Ešte {n}. Za svetla sa to robí najlepšie.', 'Ešte {n}. Denný dvor by to vyriešil do obeda. Ty do večera.', 'Ešte {n}. Hádanka dňa: kedy, ak nie teraz?', 'Ešte {n}. Lúče ešte svietia. Využi ich.'],
   night:  ['Ešte {n} a Cassian ťa pustí.', 'Ešte {n}. Hviezdy počkajú, ale nie dlho.', 'Ešte {n}. Azriel to vidí. On vidí všetko.', 'Ešte {n}. Mor už objednáva drink na oslavu.', 'Ešte {n}. Amren sa nudí. Daj jej niečo, na čo sa pozerať.', 'Ešte {n}. Rhys sa usmieva. To nie je náhoda.', 'Ešte {n}. Velaris svieti. Pridaj svoje svetlo.', 'Ešte {n}. Nesta by to dokončila z princípu.'],
+  dragon: ['Ešte {n}. Drak už nervózne máva chvostom.', 'Ešte {n}. Draky nepoznajú „zajtra“.', 'Ešte {n}. Drak sa díva. Jedným okom, ale díva.', 'Ešte {n}. Šupinka za šupinkou.', 'Ešte {n}. Aj drak musel raz vyliezť z vajca. Ty to zvládneš tiež.', 'Ešte {n}. Drak by to už mal hotové. Má síce krídla, ale aj tak.', 'Ešte {n}. Hviezdy už vychádzajú. Drak čaká.', 'Ešte {n}. Hladný drak je nervózny drak.'],
   base:   ['Ešte {n}. Ide ti to.', 'Ešte {n}. Gauč počká.', 'Ešte {n}. Tá budúca ty ti už ďakuje.', 'Ešte {n}. Nemusí sa ti chcieť, stačí začať.', 'Ešte {n}. Pár minút a máš pokoj.', 'Ešte {n}. Dnešok sa ráta.', 'Ešte {n}. Malý krok, veľký pocit.', 'Ešte {n}. Večer budeš rada, že si to dala.']
 };
 const NOTHING = {
@@ -22,9 +23,11 @@ const NOTHING = {
   dawn:   ['Dnes ešte nič? Nový začiatok je hneď teraz.', 'Dnes ešte nič? Thesan ti posiela lúč. Chyť ho.', 'Dnes ešte nič? Úsvit nikdy neprichádza naraz.', 'Dnes ešte nič? Prvý krok je vždy najkrajší.', 'Dnes ešte nič? Obloha ešte čaká na farbu.', 'Dnes ešte nič? Dvor úsvitu lieči. Aj lenivosť.'],
   day:    ['Dnes ešte nič? Helion to zaznamenal.', 'Dnes ešte nič? Slnko svieti zbytočne.', 'Dnes ešte nič? Helion prepočítal, že je čas.', 'Dnes ešte nič? Denný dvor má na to aj knihu. Krátku.', 'Dnes ešte nič? Jasný deň, jasná úloha.', 'Dnes ešte nič? Svetlo ešte je, výhovorky nie.'],
   night:  ['Dnes ešte nič? Rhys čaká. Trpezlivo. Zatiaľ.', 'Dnes ešte nič? Cassian už rozcvičuje. Kvôli tebe.', 'Dnes ešte nič? Azriel to nikomu nepovie. Zatiaľ.', 'Dnes ešte nič? Amren si myslí, že to nedáš. Ukáž jej.', 'Dnes ešte nič? Hviezdy sú trpezlivé. Ja menej.', 'Dnes ešte nič? Mor by z toho urobila párty. Začni.'],
+  dragon: ['Dnes ešte nič? Drak zíva. Nudí sa.', 'Dnes ešte nič? Vajce chladne.', 'Dnes ešte nič? Drak ťa hľadá po celej jaskyni.', 'Dnes ešte nič? Jeden cieľ a drak sa poteší.', 'Dnes ešte nič? Draky sú trpezlivé. Ale nie nekonečne.', 'Dnes ešte nič? Aj drak začína jedným mávnutím krídel.'],
   base:   ['Dnes ešte nič? Appka je smutná.', 'Dnes ešte nič? Stačí jeden malý krok.', 'Dnes ešte nič? Ešte je čas, a to je dobrá správa.', 'Dnes ešte nič? Začni tým najľahším.', 'Dnes ešte nič? Päť minút a máš prvý cieľ.', 'Dnes ešte nič? Žiadny tlak. Len jemné štuchnutie.']
 };
-const TITLES = { spring: 'Jarný dvor', summer: 'Letný dvor', autumn: 'Jesenný dvor', winter: 'Zimný dvor', dawn: 'Dvor úsvitu', day: 'Denný dvor', night: 'Nočný dvor', base: 'Personal reminder' };
+const TITLES = { spring: 'Jarný dvor', summer: 'Letný dvor', autumn: 'Jesenný dvor', winter: 'Zimný dvor', dawn: 'Dvor úsvitu', day: 'Denný dvor', night: 'Nočný dvor', dragon: 'Dračia cesta', base: 'Personal reminder' };
+function ttl(rec, th) { return rec.theme === 'dragon' && rec.dname ? rec.dname : TITLES[th] || TITLES.base; }
 function plural(n, a, b, c) { return n === 1 ? a : (n >= 2 && n <= 4 ? b : c); }
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
@@ -51,7 +54,7 @@ export default {
     const key = 'u:' + b.id;
     if (url.pathname === '/subscribe') {
       if (!b.sub || !b.sub.endpoint || !b.sub.keys) return json({ error: 'no sub' }, 400);
-      const rec = { sub: b.sub, times: cleanTimes(b.times), tz: b.tz || 'Europe/Bratislava', theme: b.theme || 'base', name: (b.name || '').slice(0, 40), left: b.left ?? null, day: b.day || '', sent: {}, morning: cleanMorning(b.morning), target: cleanTarget(b.target), start: /^\d{4}-\d{2}-\d{2}$/.test(b.start || '') ? b.start : '' };
+      const rec = { sub: b.sub, times: cleanTimes(b.times), tz: b.tz || 'Europe/Bratislava', theme: b.theme || 'base', name: (b.name || '').slice(0, 40), dname: (b.dname || '').slice(0, 24), left: b.left ?? null, day: b.day || '', sent: {}, morning: cleanMorning(b.morning), target: cleanTarget(b.target), start: /^\d{4}-\d{2}-\d{2}$/.test(b.start || '') ? b.start : '' };
       await env.SUBS.put(key, JSON.stringify(rec));
       return json({ ok: true });
     }
@@ -62,6 +65,7 @@ export default {
       if (b.times) rec.times = cleanTimes(b.times);
       if (b.theme) rec.theme = b.theme;
       if (b.name !== undefined) rec.name = (b.name || '').slice(0, 40);
+      if (b.dname !== undefined) rec.dname = (b.dname || '').slice(0, 24);
       if (b.day) { rec.day = b.day; rec.left = b.left; }
       if (b.morning !== undefined) rec.morning = cleanMorning(b.morning);
       if (b.target !== undefined) rec.target = cleanTarget(b.target);
@@ -72,7 +76,7 @@ export default {
     }
     if (url.pathname === '/unsubscribe') { await env.SUBS.delete(key); return json({ ok: true }); }
     if (url.pathname === '/test') {
-      const r = await sendPush(env, rec.sub, { title: TITLES[rec.theme] || TITLES.base, body: b.kind === 'morning' ? morningBody(rec, localNow(rec.tz).day) : 'Upozornenia fungujú! Teraz ťa budem strážiť. Jemne. Väčšinou.' });
+      const r = await sendPush(env, rec.sub, { title: ttl(rec, rec.theme), body: b.kind === 'morning' ? morningBody(rec, localNow(rec.tz).day) : 'Upozornenia fungujú! Teraz ťa budem strážiť. Jemne. Väčšinou.' });
       return json({ ok: r.ok, status: r.status });
     }
     return json({ error: 'not found' }, 404);
@@ -100,6 +104,15 @@ function localNow(tz) {
 // ---------- Ranná správa ----------
 const GREET = ['Dobré ránko', 'Krásne ráno', 'Ránko', 'Vstávať, vstávať', 'Nový deň je tu', 'Hellouky', 'Dobré ráno, slniečko', 'Ráno ťa víta'];
 const MORNING = {
+  dragon: [
+    'Ráno nad horami. Drak sa prebúdza a zíva. Ty tiež, ale potom do toho.',
+    'Draky nevstávajú pre motiváciu. Vstávajú, lebo sú draky.',
+    'Drak ťa dnes sleduje. Ukáž mu, ako sa to robí.',
+    'Aj najväčší drak sa nenarodil veľký. Jeden deň za druhým.',
+    'Šupinka za šupinkou. Deň za dňom.',
+    'Tajomstvo dračej sily? Robiť to aj vtedy, keď sa nechce.',
+    'Dnes stačí jeden malý krok. Drak to zaznamená.'
+  ],
   spring: [
     'Tamlin už od rána krája koláč. Ty si odkroj kúsok dňa pre seba.',
     'Lucien ti drží dvere do nového dňa. Tváriť sa pritom bude kyslo, ale drží.',
@@ -252,7 +265,7 @@ async function checkOne(env, key) {
     const [mh, mm2] = mt.split(':').map(Number), mtm = mh * 60 + mm2;
     if (now.min >= mtm && now.min < mtm + 15 && rec.sent.morning !== now.day) {
       const th = TITLES[rec.theme] ? rec.theme : 'base';
-      const r = await sendPush(env, rec.sub, { title: TITLES[th], body: morningBody(rec, now.day) });
+      const r = await sendPush(env, rec.sub, { title: ttl(rec, th), body: morningBody(rec, now.day) });
       if (r.status === 404 || r.status === 410) { await env.SUBS.delete(key); return; }
       rec.sent.morning = now.day;
       await env.SUBS.put(key, JSON.stringify(rec));
@@ -262,7 +275,7 @@ async function checkOne(env, key) {
   const wd = new Date(now.day + 'T12:00:00Z').getUTCDay();
   if (wd === 0 && now.min >= 18 * 60 && now.min < 18 * 60 + 15 && rec.sent.week !== now.day) {
     const th = TITLES[rec.theme] ? rec.theme : 'base';
-    const r = await sendPush(env, rec.sub, { title: TITLES[th], body: (rec.name ? rec.name + ', t' : 'T') + 'voj týždeň je za tebou 🌅 Pozri sa, ako ti to išlo.' });
+    const r = await sendPush(env, rec.sub, { title: ttl(rec, th), body: (rec.name ? rec.name + ', t' : 'T') + 'voj týždeň je za tebou 🌅 Pozri sa, ako ti to išlo.' });
     if (r.status === 404 || r.status === 410) { await env.SUBS.delete(key); return; }
     rec.sent.week = now.day;
     await env.SUBS.put(key, JSON.stringify(rec));
@@ -274,7 +287,7 @@ async function checkOne(env, key) {
     const last = t === rec.times.slice().sort().pop();
     if (last && rec.pzEnd === now.day && rec.sent.pz !== now.day) {
       const tp = TITLES[rec.theme] ? rec.theme : 'base';
-      const r = await sendPush(env, rec.sub, { title: TITLES[tp], body: (rec.name ? rec.name + ', p' : 'P') + 'auza končí dnes 🌙 Od zajtra sa ciele znova rátajú. Ešte nie si fit? Predĺž si ju v appke.' });
+      const r = await sendPush(env, rec.sub, { title: ttl(rec, tp), body: (rec.name ? rec.name + ', p' : 'P') + 'auza končí dnes 🌙 Od zajtra sa ciele znova rátajú. Ešte nie si fit? Predĺž si ju v appke.' });
       if (r.status === 404 || r.status === 410) { await env.SUBS.delete(key); return; }
       rec.sent[t] = now.day; rec.sent.pz = now.day;
       await env.SUBS.put(key, JSON.stringify(rec));
@@ -288,7 +301,7 @@ async function checkOne(env, key) {
     if (left == null) { const nl = NOTHING[th]; body = nl[(dn + slot * 3) % nl.length]; }
     else { const lines = LINES[th]; body = lines[(dn + slot * 3) % lines.length].replace('{n}', left + ' ' + plural(left, 'cieľ', 'ciele', 'cieľov')); }
     if (rec.name) body = rec.name + ', ' + body.charAt(0).toLowerCase() + body.slice(1);
-    const r = await sendPush(env, rec.sub, { title: TITLES[th], body });
+    const r = await sendPush(env, rec.sub, { title: ttl(rec, th), body });
     if (r.status === 404 || r.status === 410) { await env.SUBS.delete(key); return; }
     rec.sent[t] = now.day;
     await env.SUBS.put(key, JSON.stringify(rec));
