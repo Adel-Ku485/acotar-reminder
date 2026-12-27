@@ -291,6 +291,9 @@ body{background-color:transparent}
 .dcard.spi .dimg{filter:none;-webkit-mask-image:none;mask-image:none;background-size:86% auto;animation-duration:6s}
 #dflyer{position:fixed;left:0;top:26%;z-index:60;pointer-events:none;width:min(74vw,380px);animation:dfx 5.2s cubic-bezier(.4,.1,.5,.9) forwards}
 #dflyer img{width:100%;display:block;animation:dfy 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+#dflyer .fl{display:block;position:relative;animation:dfy 1.1s ease-in-out infinite alternate}#dflyer .fl img{animation:none}
+#dflyer .fl img.fb{position:absolute;inset:0;opacity:0;animation:dflap .44s steps(1,end) infinite}#dflyer .fl img.fa{animation:dflapA .44s steps(1,end) infinite}
+@keyframes dflap{0%{opacity:0}50%{opacity:1}}@keyframes dflapA{0%{opacity:1}50%{opacity:0}}
 @keyframes dfx{0%{transform:translateX(-110%)}100%{transform:translateX(calc(100vw + 10%))}}
 @keyframes dfy{0%{transform:translateY(-10px) rotate(-2deg)}100%{transform:translateY(12px) rotate(2deg)}}
 .dcard.ok .dimg{filter:drop-shadow(0 0 14px rgba(95,227,236,.35))}
@@ -685,7 +688,8 @@ function dPow(){return view.dt?view.dt.pow:S.dpow}
 function dCp(){return view.dt?view.dt.ph:curPhase(S)}
 function dImg(i){return 'img/drak/'+(i===5&&dPow()&&DPOW[dPow()]?'5-'+dPow():i)+'.jpg?v=2'}
 function dKey(i){return i===5&&dPow()&&DPOW[dPow()]?'5-'+dPow():String(i)}
-function drakFly(){if(!isDrak())return;var cp=dCp();if(cp<3)return;try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return}catch(e){}var old=document.getElementById('dflyer');if(old)old.remove();var w=document.createElement('div');w.id='dflyer';w.setAttribute('aria-hidden','true');w.innerHTML='<img alt="" src="img/drak/let-'+dKey(cp)+'.webp">';document.body.appendChild(w);setTimeout(function(){if(w.parentNode)w.remove()},5600)}
+var DFLAP={'3':1};
+function drakFly(){if(!isDrak())return;var cp=dCp();if(cp<3)return;try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return}catch(e){}var old=document.getElementById('dflyer');if(old)old.remove();var w=document.createElement('div');w.id='dflyer';w.setAttribute('aria-hidden','true');var fk=dKey(cp);w.innerHTML=DFLAP[fk]?'<span class="fl"><img alt="" class="fa" src="img/drak/let-'+fk+'-a.webp"><img alt="" class="fb" src="img/drak/let-'+fk+'-b.webp"></span>':'<img alt="" src="img/drak/let-'+fk+'.webp">';document.body.appendChild(w);setTimeout(function(){if(w.parentNode)w.remove()},5600)}
 function dLine(x){return String(x).replace(/\{d\}/g,dName())}
 var TR_IDS=['vytr','disc','pokoj','sila','odvaha','rovn','seba'];
 var TR={vytr:{n:'Vytrvalosť',t:'Majsterka vytrvalosti',i:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10l1.5-2.5L12 10"/>'},disc:{n:'Disciplína',t:'Majsterka disciplíny',i:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'},pokoj:{n:'Pokoj',t:'Majsterka pokoja',i:'<path d="M3 15c3-3 6 3 9 0s6 3 9 0"/><path d="M3 10c3-3 6 3 9 0s6 3 9 0"/>'},sila:{n:'Sila',t:'Majsterka sily',i:'<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>'},odvaha:{n:'Odvaha',t:'Majsterka odvahy',i:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>'},rovn:{n:'Rovnováha',t:'Majsterka rovnováhy',i:'<path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 6h5zM19 8l-2.5 6h5z"/>'},seba:{n:'Sebadôvera',t:'Majsterka sebadôvery',i:'<path d="M12 3l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.4 7 18.2l1.2-5.6L4 8.8l5.6-.6z"/>'}};
