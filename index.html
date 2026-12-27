@@ -286,6 +286,13 @@ body{background-color:transparent}
 .dcard{position:relative;margin:-4px -6px 2px;height:220px;border-radius:18px;overflow:hidden}
 .dimg{position:absolute;left:0;right:0;top:0;bottom:22px;margin:auto;max-width:100%;aspect-ratio:4/3;background:center/contain no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-composite:intersect;animation:dbr 5s ease-in-out infinite;transform-origin:50% 70%}
 .dcard.zz .dimg{filter:brightness(.6) saturate(.75)}
+.dtest{border:1.5px dashed var(--accent);border-radius:16px;padding:10px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.dtest div{display:flex;flex-wrap:wrap;gap:6px}.dtest button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer}.dtest button.on{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+.dcard.spi .dimg{filter:none;-webkit-mask-image:none;mask-image:none;background-size:86% auto;animation-duration:6s}
+#dflyer{position:fixed;left:0;top:26%;z-index:60;pointer-events:none;width:min(74vw,380px);animation:dfx 5.2s cubic-bezier(.4,.1,.5,.9) forwards}
+#dflyer img{width:100%;display:block;animation:dfy 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+@keyframes dfx{0%{transform:translateX(-110%)}100%{transform:translateX(calc(100vw + 10%))}}
+@keyframes dfy{0%{transform:translateY(-10px) rotate(-2deg)}100%{transform:translateY(12px) rotate(2deg)}}
 .dcard.ok .dimg{filter:drop-shadow(0 0 14px rgba(95,227,236,.35))}
 @keyframes dbr{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 .dlab{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:13px;color:var(--muted)}.dlab b{color:var(--text);font-family:var(--display);font-size:15px;font-weight:500}
@@ -674,7 +681,11 @@ var DPH=[{t:'Tajomné vajce',m:'začiatok',l:'Niečo sa v ňom hýbe. Stačí vy
 var DPOW={ohen:{n:'Oheň',l:'Plamene poslúchajú. Teplo aj sila.',c:'#FF9A5C',c2:'#FFD36B'},lad:{n:'Ľad',l:'Chladná hlava, pevné srdce.',c:'#CFF4FF',c2:'#8FD8FF'},burka:{n:'Búrka',l:'Blesky na zavolanie. Nikto ťa nezastaví.',c:'#C9A6FF',c2:'#FFE86B'}};
 function phT(i){return isDrak()?DPH[i]:PHASES[i]}
 function dName(){return S.dname||'Tvoj drak'}
-function dImg(i){return 'img/drak/'+(i===5&&S.dpow&&DPOW[S.dpow]?'5-'+S.dpow:i)+'.jpg?v=2'}
+function dPow(){return view.dt?view.dt.pow:S.dpow}
+function dCp(){return view.dt?view.dt.ph:curPhase(S)}
+function dImg(i){return 'img/drak/'+(i===5&&dPow()&&DPOW[dPow()]?'5-'+dPow():i)+'.jpg?v=2'}
+function dKey(i){return i===5&&dPow()&&DPOW[dPow()]?'5-'+dPow():String(i)}
+function drakFly(){if(!isDrak())return;var cp=dCp();if(cp<3)return;try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return}catch(e){}var old=document.getElementById('dflyer');if(old)old.remove();var w=document.createElement('div');w.id='dflyer';w.setAttribute('aria-hidden','true');w.innerHTML='<img alt="" src="img/drak/let-'+dKey(cp)+'.webp">';document.body.appendChild(w);setTimeout(function(){if(w.parentNode)w.remove()},5600)}
 function dLine(x){return String(x).replace(/\{d\}/g,dName())}
 var TR_IDS=['vytr','disc','pokoj','sila','odvaha','rovn','seba'];
 var TR={vytr:{n:'Vytrvalosť',t:'Majsterka vytrvalosti',i:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10l1.5-2.5L12 10"/>'},disc:{n:'Disciplína',t:'Majsterka disciplíny',i:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'},pokoj:{n:'Pokoj',t:'Majsterka pokoja',i:'<path d="M3 15c3-3 6 3 9 0s6 3 9 0"/><path d="M3 10c3-3 6 3 9 0s6 3 9 0"/>'},sila:{n:'Sila',t:'Majsterka sily',i:'<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>'},odvaha:{n:'Odvaha',t:'Majsterka odvahy',i:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>'},rovn:{n:'Rovnováha',t:'Majsterka rovnováhy',i:'<path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 6h5zM19 8l-2.5 6h5z"/>'},seba:{n:'Sebadôvera',t:'Majsterka sebadôvery',i:'<path d="M12 3l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.4 7 18.2l1.2-5.6L4 8.8l5.6-.6z"/>'}};
@@ -804,8 +815,8 @@ function commit(){
  else if(fresh.length)view.toast={type:'unlock',id:fresh[fresh.length-1]};
  queueWrite();
  render();
- if(view.fill&&view.dayKey!==T&&status(S,view.dayKey)==='done'){view.fill=false;setTimeout(function(){render();launchConfetti('happy');showBanner('Včerajšok doplnený!','Séria je zachránená a odpustenie ti ostalo.')},500)}
- if(celebrate){launchConfetti('happy');(function(){var th=themeById(S.theme),d=th.done,i=d.indexOf('. ');showBanner(th.unit==='noc'?'Noc splnená!':'Deň splnený!',i>0?d.slice(i+2):d)})()}
+ if(view.fill&&view.dayKey!==T&&status(S,view.dayKey)==='done'){view.fill=false;setTimeout(function(){render();launchConfetti('happy');setTimeout(drakFly,350);showBanner('Včerajšok doplnený!','Séria je zachránená a odpustenie ti ostalo.')},500)}
+ if(celebrate){launchConfetti('happy');setTimeout(drakFly,350);(function(){var th=themeById(S.theme),d=th.done,i=d.indexOf('. ');showBanner(th.unit==='noc'?'Noc splnená!':'Deň splnený!',i>0?d.slice(i+2):d)})()}
 }
 function queueWrite(){if(!dbRef)return;clearTimeout(writeTimer);writeTimer=setTimeout(doWrite,700)}
 function doWrite(){
@@ -895,7 +906,9 @@ var MOTD_M={"dragon":["Ráno nad horami. {d} sa prebúdza a zíva. Ty tiež, ale
 var MOTD_A={"dragon":["Ešte {n}. {d} už nervózne máva chvostom.","Ešte {n}. Draky nepoznajú „zajtra“.","Ešte {n}. Drak verí, že to dáš. Draky sa mýlia zriedka."],"spring": ["Ešte {n}. Ruže veria, že to dáš.", "Ešte {n}. Tamlin by to vzdal. Ty nie."], "summer": ["Ešte {n}. More je trpezlivé, ty buď vytrvalá.", "Ešte {n}. Tarquin drží palce. Elegantne."], "autumn": ["Ešte {n}. Eris si robí poznámky.", "Ešte {n}. Nebuď Beron."], "winter": ["Ešte {n}. Kallias by nepoľavil.", "Ešte {n}. Zahrej sa splnením."], "dawn": ["Ešte {n}. Slnko je ešte vysoko.", "Ešte {n}. Thesan verí v teba."], "day": ["Ešte {n}. Helion to vypočítal: stihneš to.", "Ešte {n}. Slnko ešte nezapadlo."], "night": ["Ešte {n} a Cassian ťa pustí.", "Ešte {n}. Hviezdy počkajú, ale nie dlho. ✨"], "base": ["Ešte {n}. Ide ti to.", "Ešte {n}. Finiš je blízko."]};
 function motd(k){return dLine(motd0(k))}
 function motd0(k){var th=S.theme,h=NOW().getHours(),d=Math.floor(dateOf(k).getTime()/86400000);if(h<12){var m=MOTD_M[th]||MOTD_M.base;return m[d%m.length]}var left=goalsFor(S,k).filter(function(g){return !goalOk(S,k,g)}).length;if(!left)return '';var a=MOTD_A[th]||MOTD_A.base,sh=shownLines(k);for(var ai=0;ai<a.length;ai++){var cand=a[(d+ai)%a.length];if(!clashes(cand.replace(/^Ešte \{n\}\.\s*/,''),sh)){a=[cand];break}}var pick=a.length===1?a[0]:'Ešte {n}. Ide ti to.';return pick.replace('{n}',left+' '+plural(left,'cieľ','ciele','cieľov'))}
-function drakCard(done){var cp=curPhase(S),zz=!done&&cp>=1;return '<div class="dcard'+(done?' ok':' zz')+'"><span class="dimg" style="background-image:url('+dImg(cp)+')"></span>'+(zz?'<span class="dzz" aria-hidden="true">z<i>z</i><b>z</b></span>':'')+(done?'<span class="dsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':'')+'<span class="dlab"><b>'+esc(dName())+'</b> · '+esc(DPH[cp].t)+(done?'':cp>=1?' · drieme':' · čaká')+'</span></div>'}
+try{if(/[?&]test=drak/.test(location.search))view.dt={ph:0,pow:'',sleep:false}}catch(e){}
+function drakTest(){var t=view.dt;return '<div class="dtest"><b>Test draka</b><div>'+[0,1,2,3,4,5,6].map(function(i){return '<button class="'+(t.ph===i?'on':'')+'" data-a="dtPh" data-v="'+i+'">'+(i+1)+'</button>'}).join('')+'</div><div>'+[['','Bez moci'],['ohen','Oheň'],['lad','Ľad'],['burka','Búrka']].map(function(x){return '<button class="'+(t.pow===x[0]?'on':'')+'" data-a="dtPow" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div><button class="'+(t.sleep?'on':'')+'" data-a="dtSleep">'+(t.sleep?'😴 Spí':'☀️ Hore')+'</button><button data-a="dtFly">🪽 Preleť</button><button data-a="dtOff">Koniec testu</button></div></div>'}
+function drakCard(done){var cp=dCp(),zz=view.dt?view.dt.sleep&&cp>=1:!done&&cp>=1;if(view.dt)done=!view.dt.sleep;return '<div class="dcard'+(done?' ok':' zz')+(zz?' spi':'')+'"><span class="dimg" style="background-image:url('+(zz?'img/drak/spi-'+dKey(cp)+'.webp':dImg(cp))+')"></span>'+(zz?'<span class="dzz" aria-hidden="true">z<i>z</i><b>z</b></span>':'')+(done?'<span class="dsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':'')+'<span class="dlab"><b>'+esc(dName())+'</b> · '+esc(DPH[cp].t)+(done?'':cp>=1?' · drieme':' · čaká')+'</span></div>'}
 function renderToday(){
  var t=themeById(S.theme),k=view.dayKey,isToday=k===todayKey();
  var st=streak(S),h='';
@@ -913,7 +926,7 @@ function renderToday(){
  if(isToday&&canForgiveYesterday(S)){var tkn=tokens(S);h+='<div class="banner" style="flex-direction:column;align-items:stretch;gap:2px"><span style="font-family:var(--fd,Lora),serif;font-size:19px;color:var(--text)">Včera to nevyšlo</span><span class="small" style="margin:0">Zachrániš sériu odpustením? Máš ešte '+tkn+' '+plural(tkn,'odpustenie','odpustenia','odpustení')+'.</span><div class="row" style="gap:8px;margin-top:10px"><button class="pill" style="flex:1;margin:0" data-a="forgive">Odpustiť</button><button class="pill" style="flex:1.6;margin:0;background:transparent;color:var(--accent);border:1.5px solid var(--accent)" data-a="fillYesterday">Zabudla som zapísať</button></div></div>';}
  // streak card (kompaktná)
  var tk=tokens(S),nc=nextCourt(S),tot=totalDone(S),ti=targetInfo(S),doneToday=status(S,todayKey())==='done';
- h+='<div class="card scard">'+(isDrak()?drakCard(doneToday):'')+'<div class="row" style="gap:14px;align-items:center"><div class="big pop">'+st+'</div><div class="grow"><span class="gname">'+unitWord(st,t.unit)+' v rade</span><button class="gsub tokbtn" data-a="tokInfo" aria-label="Čo je odpustenie">Máš '+tk+' '+plural(tk,'odpustenie','odpustenia','odpustení')+' '+svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',13,2.2)+'</button>'+(doneToday?'<span class="donechip" style="display:flex;width:max-content;margin-top:6px">'+svg(CHECK,14,3)+'Dnes splnené</span>':'')+'</div></div><div class="dots">';
+ h+=(isDrak()&&view.dt?drakTest():'')+'<div class="card scard">'+(isDrak()?drakCard(doneToday):'')+'<div class="row" style="gap:14px;align-items:center"><div class="big pop">'+st+'</div><div class="grow"><span class="gname">'+unitWord(st,t.unit)+' v rade</span><button class="gsub tokbtn" data-a="tokInfo" aria-label="Čo je odpustenie">Máš '+tk+' '+plural(tk,'odpustenie','odpustenia','odpustení')+' '+svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',13,2.2)+'</button>'+(doneToday?'<span class="donechip" style="display:flex;width:max-content;margin-top:6px">'+svg(CHECK,14,3)+'Dnes splnené</span>':'')+'</div></div><div class="dots">';
  for(var i=6;i>=0;i--){var dk=addDays(todayKey(),-i),ds=status(S,dk);var cls='dot '+(ds==='done'?'done':ds==='forgiven'?'forgiven':ds==='partial'?'partial':dk<S.start?'pre':'')+(i===0?' today':'')+(dk===view.dayKey?' sel':'');h+=(dk>=S.start?'<button class="'+cls+'" data-a="editDay" data-v="'+dk+'" aria-label="'+(i===0?'Dnes':'Upraviť '+fmtDay(dk))+'">':'<div class="'+cls+'" title="'+fmtDay(dk)+'">')+WDS[wdOf(dk)]+(dk>=S.start?'</button>':'</div>')}
  h+='</div>';
  var np=isMoja()?(function(){for(var i=0;i<7;i++)if((S.phases||[]).indexOf(i)<0)return i;return -1})():-1;
@@ -1801,6 +1814,11 @@ document.addEventListener('click',function(ev){
   case 'editDay':view.fill=false;view.dayKey=v;view.tab='today';render();window.scrollTo(0,0);break;
   case 'setPath':if(v==='moja'||v==='drak'){if(!isMoja())S.lastCourt=S.theme;S.theme=v==='drak'?'dragon':'base'}else{var lc=S.lastCourt&&S.unlocked.indexOf(S.lastCourt)>=0?S.lastCourt:'spring';if(isMoja())S.theme=lc}commit();break;
   case 'dNameSet':var dn=(view.dnIn||'').trim().slice(0,24);if(!dn){var di=document.querySelector('[data-a=dNameIn]');if(di)di.focus();break}S.dname=dn;view.dnIn='';if(view.toast&&view.toast.type==='phase'&&!(view.toast.i>=5&&!S.dpow))view.toast=null;commit();showBanner(dn+' je na svete!','Pekné meno. Drak ho už počul.');try{launchConfetti('happy')}catch(e){}break;
+  case 'dtPh':view.dt.ph=+v;render();break;
+  case 'dtPow':view.dt.pow=v;render();break;
+  case 'dtSleep':view.dt.sleep=!view.dt.sleep;render();break;
+  case 'dtFly':drakFly();if(dCp()<3)showBanner('Ešte nelieta','Lietať začne od 4. fázy (Prvý let).');break;
+  case 'dtOff':view.dt=null;try{history.replaceState(null,'',location.pathname)}catch(e){}render();break;
   case 'dRename':S.dname='';commit();break;
   case 'dPow':S.dpow=v;if(view.toast&&view.toast.type==='phase')view.toast=null;commit();showBanner(DPOW[v].n+'!',DPOW[v].l);try{launchConfetti('happy')}catch(e){}break;
   case 'trainTr':if(S.trait!==v){S.trait=v;if(!S.traitStart)S.traitStart=todayKey();commit();showBanner('Posilňuješ: '+TR[v].n,'Každý splnený deň ju posilní.')}break;
