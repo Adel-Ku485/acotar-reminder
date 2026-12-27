@@ -297,8 +297,8 @@ body{background-color:transparent}
 .dcard.hov.up .dimg,.dcard.hov.ok .dimg{animation:dhov 3.2s ease-in-out infinite}
 .dcard.ok:not(.e2):not(.hov) .dimg{animation:dhop 2.8s ease-in-out infinite,dglow 1.6s ease-in-out infinite alternate}
 .dcard.hov.ok .dimg{animation:dhov 3.2s ease-in-out infinite,dglow 2.4s ease-in-out infinite alternate}
-.dcard .dsl{background:none!important}
-.dcard .dsl img{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:block;max-width:90%;max-height:88%}
+.dcard .dsl{position:absolute;left:0;right:0;top:0;height:198px;display:flex;align-items:center;justify-content:center}
+.dcard .dsl img{display:block;height:auto;max-width:92%;animation:dsleep 4.8s ease-in-out infinite;transform-origin:50% 90%}
 .dcard.spi .dimg{animation:dsleep 4.8s ease-in-out infinite!important;transform-origin:50% 90%}
 @keyframes dlive{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-3px) rotate(-.8deg) scale(1.015)}50%{transform:translateY(-5px) rotate(0) scale(1.025)}75%{transform:translateY(-3px) rotate(.8deg) scale(1.015)}}
 @keyframes dhov{0%,100%{transform:translateY(4px) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
@@ -347,7 +347,7 @@ body.drk #app{position:relative;z-index:1}
 .opth{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--o-text);font:inherit;text-align:left;cursor:pointer}
 .opth b{font-size:16px}.opth span{font-size:13px;opacity:.75}
 .opth.on{border-color:var(--o-gold);background:rgba(241,227,176,.08)}
-@media (prefers-reduced-motion:reduce){#dfly .orb,.dimg,#dfly i,.dzz i,.dzz b,.dsp i{animation:none}}
+@media (prefers-reduced-motion:reduce){.dsl img,#dfly .orb,.dimg,#dfly i,.dzz i,.dzz b,.dsp i{animation:none}}
 .phic{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .phic.big{width:96px;height:96px}
 .phc.locked .phic{color:var(--muted);background:color-mix(in srgb,var(--muted) 12%,transparent)}
@@ -941,7 +941,7 @@ try{if(/[?&]test=drak/.test(location.search))view.dt={ph:0,pow:'',sleep:false}}c
 function drakTest(){var t=view.dt;return '<div class="dtest"><b>Test draka</b><div>'+[0,1,2,3,4,5,6].map(function(i){return '<button class="'+(t.ph===i?'on':'')+'" data-a="dtPh" data-v="'+i+'">'+(i+1)+'</button>'}).join('')+'</div><div>'+[['','Bez moci'],['ohen','Oheň'],['lad','Ľad'],['burka','Búrka']].map(function(x){return '<button class="'+(t.pow===x[0]?'on':'')+'" data-a="dtPow" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div><button class="'+(t.sleep?'on':'')+'" data-a="dtSleep">'+(t.sleep?'😴 Spí':'☀️ Hore')+'</button><button data-a="dtFly">🪽 Preleť</button><button data-a="dtOff">Koniec testu</button></div></div>'}
 function drakCard(done){var cp=dCp(),part=!done&&status(S,todayKey())==='partial';if(view.dt&&view.dt.sleep){done=false;part=false}var zz=!done&&!part&&cp>=1,eg=cp===0?(done?' e2':part?' e1':' e0'):'';
  var lab=cp===0?(done?' · žiari od radosti':part?' · niečo sa hýbe…':' · čaká'):(done?' · má radosť! 🎉':zz?' · drieme':' · čaká na ďalší cieľ');
- return '<div class="dcard'+(done?' ok':part?' up':' zz')+(zz?' spi':'')+eg+(cp===3?' hov':'')+'">'+(zz?'<span class="dimg dsl"><img alt="" src="img/drak/spi-'+dKey(cp)+'.webp?v=3" style="'+(cp===1?'height:64%':'width:'+[0,46,53,70,70,70,72][cp]+'%')+'"></span>':'<span class="dimg" style="'+dWide(cp)+'background-image:url('+dImg(cp)+')"></span>')+(zz?'<span class="dzz" aria-hidden="true">z<i>z</i><b>z</b></span>':'')+(done?'<span class="dsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':'')+'<span class="dlab"><b>'+esc(dName())+'</b> · '+esc(DPH[cp].t)+lab+'</span></div>'}
+ return '<div class="dcard'+(done?' ok':part?' up':' zz')+(zz?' spi':'')+eg+(cp===3?' hov':'')+'">'+(zz?'<span class="dsl"><img alt="" src="img/drak/spi-'+dKey(cp)+'.webp?v=3" width="'+[0,104,165,222,222,222,228][cp]+'"></span>':'<span class="dimg" style="'+dWide(cp)+'background-image:url('+dImg(cp)+')"></span>')+(zz?'<span class="dzz" aria-hidden="true">z<i>z</i><b>z</b></span>':'')+(done?'<span class="dsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':'')+'<span class="dlab"><b>'+esc(dName())+'</b> · '+esc(DPH[cp].t)+lab+'</span></div>'}
 function renderToday(){
  var t=themeById(S.theme),k=view.dayKey,isToday=k===todayKey();
  var st=streak(S),h='';
