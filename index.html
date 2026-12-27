@@ -288,6 +288,16 @@ body{background-color:transparent}
 .dcard.zz .dimg{filter:brightness(.6) saturate(.75)}
 .dtest{border:1.5px dashed var(--accent);border-radius:16px;padding:10px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .dtest div{display:flex;flex-wrap:wrap;gap:6px}.dtest button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer}.dtest button.on{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+.dcard.up:not(.e1) .dimg,.dcard.ok:not(.e2) .dimg{animation:dlive 4.6s ease-in-out infinite;transform-origin:50% 80%}
+.dcard.zz:not(.spi):not(.e0) .dimg{animation:dlive 6s ease-in-out infinite}
+.dcard.hov.up .dimg,.dcard.hov.ok .dimg{animation:dhov 3.2s ease-in-out infinite}
+.dcard.ok:not(.e2) .dimg{animation:dlive 4.6s ease-in-out infinite,dglow 2.4s ease-in-out infinite alternate}
+.dcard.hov.ok .dimg{animation:dhov 3.2s ease-in-out infinite,dglow 2.4s ease-in-out infinite alternate}
+.dcard.spi .dimg{animation:dsleep 4.8s ease-in-out infinite!important;transform-origin:50% 90%}
+@keyframes dlive{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-3px) rotate(-.8deg) scale(1.015)}50%{transform:translateY(-5px) rotate(0) scale(1.025)}75%{transform:translateY(-3px) rotate(.8deg) scale(1.015)}}
+@keyframes dhov{0%,100%{transform:translateY(4px) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes dsleep{0%,100%{transform:scaleY(1) scaleX(1)}45%{transform:scaleY(1.035) scaleX(1.01)}}
+@keyframes dglow{0%{filter:drop-shadow(0 0 6px rgba(95,227,236,.25))}100%{filter:drop-shadow(0 0 18px rgba(95,227,236,.6)) brightness(1.08)}}
 .dcard.spi .dimg{filter:none;-webkit-mask-image:none;mask-image:none;background-size:contain;background-origin:content-box;padding:7% 5% 4%;box-sizing:border-box;transform-origin:50% 60%;animation-duration:6s}
 #dflyer{position:fixed;left:0;top:26%;z-index:60;pointer-events:none;width:min(74vw,380px);animation:dfx 5.2s cubic-bezier(.4,.1,.5,.9) forwards}
 #dflyer img{width:100%;display:block;animation:dfy 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
@@ -925,7 +935,7 @@ try{if(/[?&]test=drak/.test(location.search))view.dt={ph:0,pow:'',sleep:false}}c
 function drakTest(){var t=view.dt;return '<div class="dtest"><b>Test draka</b><div>'+[0,1,2,3,4,5,6].map(function(i){return '<button class="'+(t.ph===i?'on':'')+'" data-a="dtPh" data-v="'+i+'">'+(i+1)+'</button>'}).join('')+'</div><div>'+[['','Bez moci'],['ohen','Oheň'],['lad','Ľad'],['burka','Búrka']].map(function(x){return '<button class="'+(t.pow===x[0]?'on':'')+'" data-a="dtPow" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div><button class="'+(t.sleep?'on':'')+'" data-a="dtSleep">'+(t.sleep?'😴 Spí':'☀️ Hore')+'</button><button data-a="dtFly">🪽 Preleť</button><button data-a="dtOff">Koniec testu</button></div></div>'}
 function drakCard(done){var cp=dCp(),part=!done&&status(S,todayKey())==='partial';if(view.dt&&view.dt.sleep){done=false;part=false}var zz=!done&&!part&&cp>=1,eg=cp===0?(done?' e2':part?' e1':' e0'):'';
  var lab=cp===0?(done?' · žiari od radosti':part?' · niečo sa hýbe…':' · čaká'):(done?'':zz?' · drieme':' · čaká na ďalší cieľ');
- return '<div class="dcard'+(done?' ok':part?' up':' zz')+(zz?' spi':'')+eg+'"><span class="dimg" style="'+dWide(cp)+'background-image:url('+(zz?'img/drak/spi-'+dKey(cp)+'.webp?v=3':dImg(cp))+')"></span>'+(zz?'<span class="dzz" aria-hidden="true">z<i>z</i><b>z</b></span>':'')+(done?'<span class="dsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':'')+'<span class="dlab"><b>'+esc(dName())+'</b> · '+esc(DPH[cp].t)+lab+'</span></div>'}
+ return '<div class="dcard'+(done?' ok':part?' up':' zz')+(zz?' spi':'')+eg+(cp===3?' hov':'')+'"><span class="dimg" style="'+dWide(cp)+'background-image:url('+(zz?'img/drak/spi-'+dKey(cp)+'.webp?v=3':dImg(cp))+')"></span>'+(zz?'<span class="dzz" aria-hidden="true">z<i>z</i><b>z</b></span>':'')+(done?'<span class="dsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':'')+'<span class="dlab"><b>'+esc(dName())+'</b> · '+esc(DPH[cp].t)+lab+'</span></div>'}
 function renderToday(){
  var t=themeById(S.theme),k=view.dayKey,isToday=k===todayKey();
  var st=streak(S),h='';
