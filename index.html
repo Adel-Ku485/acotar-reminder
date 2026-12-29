@@ -297,6 +297,8 @@ body{background-color:transparent}
 .dcard.hov.up .dimg,.dcard.hov.ok .dimg{animation:dhov 3.2s ease-in-out infinite}
 .dcard.ok:not(.e2):not(.hov) .dimg{animation:dhop 2.8s ease-in-out infinite,dglow 1.6s ease-in-out infinite alternate}
 .dcard.hov.ok .dimg{animation:dhov 3.2s ease-in-out infinite,dglow 2.4s ease-in-out infinite alternate}
+.dbl{position:absolute;inset:0;background:inherit;background-size:inherit;background-position:inherit;background-repeat:no-repeat;opacity:0;animation:dblink 5.5s steps(1,end) infinite}
+@keyframes dblink{0%,93%{opacity:0}94%,96%{opacity:1}97%,100%{opacity:0}}
 .dcard .dsl{position:absolute;left:0;right:0;top:0;height:198px;display:flex;align-items:center;justify-content:center}
 .dcard .dsl img{display:block;height:auto;max-width:92%;animation:dsleep 4.8s ease-in-out infinite;transform-origin:50% 90%}
 .dcard.spi .dimg{animation:dsleep 4.8s ease-in-out infinite!important;transform-origin:50% 90%}
@@ -725,7 +727,7 @@ function dCp(){return view.dt?view.dt.ph:curPhase(S)}
 function dWide(i){return i>=3?'--fx:9%;--fy:16%;':''}
 function dImg(i){return 'img/drak/'+(i===5&&dPow()&&DPOW[dPow()]?'5-'+dPow():i)+'.jpg?v=5'}
 function dKey(i){return i===5&&dPow()&&DPOW[dPow()]?'5-'+dPow():String(i)}
-var DFLAP={'3':1};
+var DFLAP={'3':1},DBLINK={'1':1};
 function drakFly(){if(!isDrak())return;var cp=dCp();if(cp<3)return;try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return}catch(e){}var old=document.getElementById('dflyer');if(old)old.remove();var w=document.createElement('div');w.id='dflyer';w.setAttribute('aria-hidden','true');var fk=dKey(cp);var pth=Math.floor(Math.random()*5);w.innerHTML='<div class="dfi p'+pth+'"><span class="fw">'+(DFLAP[fk]?'<span class="fl"><img alt="" class="fa" src="img/drak/let-'+fk+'-a.webp?v=3"><img alt="" class="fb" src="img/drak/let-'+fk+'-b.webp?v=3"></span>':'<img alt="" src="img/drak/let-'+fk+'.webp?v=3">')+'</span></div>';document.body.appendChild(w);setTimeout(function(){if(w.parentNode)w.remove()},6800)}
 function dLine(x){return String(x).replace(/\{d\}/g,dName())}
 var TR_IDS=['vytr','disc','pokoj','sila','odvaha','rovn','seba'];
@@ -951,7 +953,7 @@ try{if(/[?&]test=drak/.test(location.search))view.dt={ph:0,pow:'',sleep:false}}c
 function drakTest(){var t=view.dt;return '<div class="dtest"><b>Test draka</b><div>'+[0,1,2,3,4,5,6].map(function(i){return '<button class="'+(t.ph===i?'on':'')+'" data-a="dtPh" data-v="'+i+'">'+(i+1)+'</button>'}).join('')+'</div><div>'+[['','Bez moci'],['ohen','Oheň'],['lad','Ľad'],['burka','Búrka']].map(function(x){return '<button class="'+(t.pow===x[0]?'on':'')+'" data-a="dtPow" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div><button class="'+(t.sleep?'on':'')+'" data-a="dtSleep">'+(t.sleep?'😴 Spí':'☀️ Hore')+'</button><button data-a="dtFly">🪽 Preleť</button><button data-a="dtOff">Koniec testu</button></div></div>'}
 function drakCard(done){var cp=dCp(),part=!done&&status(S,todayKey())==='partial';if(view.dt&&view.dt.sleep){done=false;part=false}var zz=!done&&!part&&cp>=1,eg=cp===0?(done?' e2':part?' e1':' e0'):'';
  var lab=cp===0?(done?' · žiari od radosti':part?' · niečo sa hýbe…':' · čaká'):(done?' · má radosť! 🎉':zz?' · drieme':' · čaká na ďalší cieľ');
- return '<div class="dcard'+(done?' ok':part?' up':' zz')+(zz?' spi':'')+eg+(cp===3?' hov':'')+'">'+(zz?'<span class="dsl"><img alt="" src="img/drak/spi-'+dKey(cp)+'.webp?v=3" width="'+[0,104,165,222,222,222,228][cp]+'"></span>':'<span class="dimg" style="'+dWide(cp)+'background-image:url('+dImg(cp)+')"></span>')+(zz?'<span class="dzz" aria-hidden="true">z<i>z</i><b>z</b></span>':'')+(done?'<span class="dsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':'')+'<span class="dlab"><b>'+esc(dName())+'</b> · '+esc(DPH[cp].t)+lab+'</span></div>'}
+ return '<div class="dcard'+(done?' ok':part?' up':' zz')+(zz?' spi':'')+eg+(cp===3?' hov':'')+'">'+(zz?'<span class="dsl"><img alt="" src="img/drak/spi-'+dKey(cp)+'.webp?v=3" width="'+[0,104,165,222,222,222,228][cp]+'"></span>':'<span class="dimg" style="'+dWide(cp)+'background-image:url('+dImg(cp)+')">'+(DBLINK[dKey(cp)]?'<span class="dbl" style="background-image:url(img/drak/'+dKey(cp)+'-z.jpg?v=1)"></span>':'')+'</span>')+(zz?'<span class="dzz" aria-hidden="true">z<i>z</i><b>z</b></span>':'')+(done?'<span class="dsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':'')+'<span class="dlab"><b>'+esc(dName())+'</b> · '+esc(DPH[cp].t)+lab+'</span></div>'}
 function renderToday(){
  var t=themeById(S.theme),k=view.dayKey,isToday=k===todayKey();
  var st=streak(S),h='';
