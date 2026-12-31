@@ -1492,8 +1492,10 @@ function pickLine(g,k){
 
 function isDarkTheme(){var t=themeById(S.theme);return !!(t.sky||(t.dark&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))}
 function catColor(c){return c?(isDarkTheme()?c.dark:c.light):'var(--accent)'}
-function catIcon(g){if(g.mode==='list'&&!g.cat)return '<span class="cicon" style="color:var(--accent)">'+svg('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 15h8"/>',17,2)+'</span>';var c=catById(g.cat);if(!c)return '';return '<span class="cicon" style="color:'+catColor(c)+'">'+svg(c.icon,17,2)+'</span>'}
-function catBadge(g,size){var c=catById(g.cat);if(!c)return '';var col=catColor(c);return '<span class="cbadge" style="width:'+(size||36)+'px;height:'+(size||36)+'px;color:'+col+';background:color-mix(in srgb,'+col+' 16%,transparent)">'+svg(c.icon,(size||36)*0.55,1.8)+'</span>'}
+var DROP='<path d="M12 3.5c3 3.6 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 3-6.9 6-10.5z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.4"/>';
+function isDrink(g){return g&&g.cat==='food'&&/pitn|\bvod|piť|pitie/i.test(g.name||'')}
+function catIcon(g){if(isDrink(g))return '<span class="cicon" style="color:#4A9BD6">'+svg(DROP,17,2)+'</span>';if(g.mode==='list'&&!g.cat)return '<span class="cicon" style="color:var(--accent)">'+svg('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 15h8"/>',17,2)+'</span>';var c=catById(g.cat);if(!c)return '';return '<span class="cicon" style="color:'+catColor(c)+'">'+svg(c.icon,17,2)+'</span>'}
+function catBadge(g,size){var c=catById(g.cat);if(!c)return '';var dr=isDrink(g),col=dr?'#4A9BD6':catColor(c);return '<span class="cbadge" style="width:'+(size||36)+'px;height:'+(size||36)+'px;color:'+col+';background:color-mix(in srgb,'+col+' 16%,transparent)">'+svg(dr?DROP:c.icon,(size||36)*0.55,1.8)+'</span>'}
 function fmtDay(k){var p=k.split('-');return (+p[2])+'. '+(+p[1])+'.'}
 function noteBlock(g,e){var h='<div class="extra"><label class="f">Poznámka<textarea data-a="note" data-id="'+g.id+'" placeholder="napr. ako to dnes išlo…">'+esc(e.note||'')+'</textarea></label>'+emojiRows(g,e);return h+'</div>'}
 function renderBook(g,k){
