@@ -964,7 +964,7 @@ try{if(/[?&]test=drak/.test(location.search))view.dt={ph:0,pow:'',sleep:false}}c
 try{if(/[?&]test=fer/.test(location.search))view.ft={st:''}}catch(e){}
 function ferOn(){return !!view.ft&&!isMoja()}
 function ferSt(done){if(view.ft&&view.ft.st)return view.ft.st;return done?'w':status(S,todayKey())==='partial'?'a':'hm'}
-function ferLook(){return (view.ft&&view.ft.look)||'A'}
+function ferLook(){return (view.ft&&view.ft.look)||'C'}
 function ferB(){var l=ferLook();return l==='B'||l==='D'}
 function ferBg(done){return ferB()?'':'<div class="fbg" aria-hidden="true">'+ferLayers(done)+'</div>'}
 var FER_SET={spring:{n:1,fx:'pet'},summer:{n:2,fx:'bub',orb:[73,30,22]},autumn:{n:3,fx:'leaf',orb:[73.8,28.3,17],fl:1}};
