@@ -1356,7 +1356,7 @@ function renderPowersSection(){
   h+='<button class="card pwt-card'+(on?' on':'')+'" data-a="trainPw" data-v="'+id+'" aria-pressed="'+(on?'true':'false')+'"><span class="pwth lv'+l+'">'+powerSvg(id,'thumb')+'</span><span class="gname" style="font-size:13px">'+esc(POWER_NAME[id])+'</span><span class="gsub" style="font-size:11.5px">'+(l===3?esc(PW_TITLE[id]):PW_LVN[l]+' · '+c+'/'+nx)+'</span><span class="progress" style="margin-top:4px"><i style="width:'+pv+'%"></i></span>'+(on?'<span class="pwon">Trénuješ</span>':'')+'</button>'});
  return h+'</div>';
 }
-var FER_IMG={spring:'img/fer/sq/1.jpg?v=4',summer:'img/fer/sq/2.jpg?v=4',autumn:'img/fer/sq/3.jpg?v=4',winter:'img/fer/sq/4.jpg?v=4'};
+var FER_IMG={spring:'img/fer/sq/1.jpg?v=4',summer:'img/fer/sq/2.jpg?v=4',autumn:'img/fer/sq/3.jpg?v=4',winter:'img/fer/sq/4.jpg?v=5'};
 var FER_STAGE={spring:'ešte smrteľníčka',summer:'prvá kvapka moci',autumn:'oheň v dlaniach',winter:'mráz na mihalniciach',dawn:'liečivé svetlo',day:'žiara slnka',night:'fér s krídlami'};
 function renderFerHero(){var cur=ferCourt(),t=themeById(cur),nx=ACOTAR.filter(function(x){return S.unlocked.indexOf(x.id)<0})[0],done=status(S,todayKey())==='done';var h='<div class="card fhero'+(ferSt(done)==='w'?' fok':'')+'"><div class="fhimg">'+ferLayers(done)+'</div><div class="gname" style="font-family:var(--fd,Lora),serif;font-size:22px;text-align:center">Ty · '+esc(t.name)+'</div><div class="gsub" style="text-align:center">'+esc(FER_STAGE[cur]||'')+'</div>';if(nx){var ca=courtAt(S,nx),cl=Math.max(0,ca-S.best);h+='<div class="gsub" style="text-align:center;margin-top:4px">Ďalší: <b style="color:var(--text)">'+esc(nx.name)+'</b> · ešte '+cl+' '+unitWord(cl,'den')+'</div>'}return h+'</div>'}
 function courtCard(t){
