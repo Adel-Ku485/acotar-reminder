@@ -1219,7 +1219,7 @@ function badgeData(){
  var wg=S.goals.filter(function(g){return g.kind==='water'||/pohár/.test(g.unit||'')}),mg=S.goals.filter(function(g){return lineCat(g)==='move'});
  for(var k=S.start;k<=t;k=addDays(k,1)){
   wg.forEach(function(g){if(activeOn(g,k))water+=(+gval(S,k,g)||0)});
-  mg.forEach(function(g){if(activeOn(g,k)&&goalOk(S,k,g))train++});
+  mg.forEach(function(g){if(activeOn(g,k)&&gdone(S,k,g))train++});
   if(!goalsFor(S,k).length)continue;var ss=status(S,k);
   if(ss==='forgiven')fg++;
   if(ss==='done'||ss==='forgiven'){run++;if(hadBreak&&run>=3)fen=1}else if(k<t){if(run>0||k>S.start)hadBreak=true;run=0}
@@ -2003,6 +2003,7 @@ if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventList
 refreshProgress(S);
 lastTodayStatus=status(S,todayKey());
 if(!S.onboarded)view.onb={first:true,step:1,name:S.name||'',cats:[],picks:{},vals:{},custom:{},msg:''};
+try{if(!S.fixTrain1){S.fixTrain1=1;if(S.badges&&S.badges.t50&&badgeData().train<50)delete S.badges.t50;saveLocal();queueWrite()}}catch(e){}
 try{if(S.onboarded)checkBadges(false)&&saveLocal()}catch(e){}
 if(!S.fixForgive1){var fy=addDays(todayKey(),-1);if(S.log[fy]&&S.log[fy].forgiven&&status(S,fy)==='forgiven')delete S.log[fy].forgiven;S.fixForgive1=1;saveLocal();queueWrite()}
 lastUsedTok=usedTokens(S);
