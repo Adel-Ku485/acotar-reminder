@@ -1902,10 +1902,10 @@ document.addEventListener('click',function(ev){
   case 'dtPow':view.dt.pow=v;render();break;
   case 'dtSleep':view.dt.sleep=!view.dt.sleep;render();break;
   case 'dtFly':drakFly();if(dCp()<3)showBanner('Ešte nelieta','Lietať začne od 4. fázy (Prvý let).');break;
-  case 'ftCourt':view.ft.court=v;render();break;
+  case 'ftCourt':if(!view.ft.prevTheme)view.ft.prevTheme=S.theme;view.ft.court=v;S.theme=v;render();break;
   case 'ftLook':view.ft.look=v;render();break;
   case 'ftSt':view.ft.st=v||'';render();break;
-  case 'ftOff':view.ft=null;try{history.replaceState(null,'',location.pathname)}catch(e){}render();break;
+  case 'ftOff':if(view.ft&&view.ft.prevTheme)S.theme=view.ft.prevTheme;view.ft=null;try{history.replaceState(null,'',location.pathname)}catch(e){}render();break;
   case 'dtOff':view.dt=null;try{history.replaceState(null,'',location.pathname)}catch(e){}render();break;
   case 'dRename':S.dname='';commit();break;
   case 'dPow':S.dpow=v;if(view.toast&&view.toast.type==='phase')view.toast=null;commit();showBanner(DPOW[v].n+'!',DPOW[v].l);try{launchConfetti('happy')}catch(e){}break;
