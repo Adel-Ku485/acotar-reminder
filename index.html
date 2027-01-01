@@ -1231,12 +1231,16 @@ function badgeVisible(b,d){if(b.k==='water')return d.hasWater;if(b.k==='train')r
 function checkBadges(silent){
  var d=badgeData(),first=!S.badges,got=[];S.badges=S.badges||{};
  BADGES.forEach(function(b){if(!S.badges[b.id]&&(d[b.k]||0)>=b.t){S.badges[b.id]=todayKey();got.push(b)}});
+ if(got.length&&silent&&!first)view.badgeQ=got[got.length-1].id;
  if(got.length&&!silent){if(first)showBanner(isDrak()?'Dračie šupinky sú tu!':'Odznaky sú tu!','Za doterajšie dni ich máš '+got.length+'. Nájdeš ich na stránke Cesta.');else{view.toast={type:'badge',id:got[got.length-1].id};launchConfetti('happy')}}
  return got.length;
 }
+var BX={'streak':'Každý deň za sebou, keď splníš všetky dnešné ciele alebo použiješ odpustenie.','done':'Každý deň so všetkými splnenými cieľmi. Nemusia ísť za sebou.','water':'Sčítavajú sa všetky zapísané poháre pri pitnom režime.','train':'Každý deň, keď odškrtneš cieľ z kategórie Pohyb. Dva pohybové ciele v jeden deň sú dva tréningy.','books':'Keď pri cieli Kniha označíš knihu ako dočítanú.','pages':'Sčítavajú sa strany zapísané pri cieli Kniha.','proj':'Keď odškrtneš všetky body v zozname úloh.','habit':'Keď ukončíš cieľ s voľbou „návyk je môj“.','fenix':'Keď sa po prerušení vrátiš a dáš aspoň 3 dni v rade.','weekend':'Keď splníš všetky ciele v sobotu aj v nedeľu.','forgive':'Keď prvýkrát použiješ odpustenie na deň, ktorý nevyšiel.'};
+function badgeQPop(){var q=view.badgeQ;view.badgeQ=null;if(q&&S.badges&&S.badges[q]&&!view.toast)setTimeout(function(){if(view.toast)return;view.toast={type:'badge',id:q};render();try{launchConfetti('happy')}catch(e){}},700)}
+function bxLine(b){return BX[b.k]?'<p class="small" style="margin:0;opacity:.85">'+esc(BX[b.k])+'</p>':''}
 function badgeIcon(b,on,size){return '<span class="bdg'+(on?' on':'')+'" style="width:'+size+'px;height:'+size+'px">'+svg(BI[b.i],Math.round(size*.5),1.7)+'</span>'}
 function renderBadgeToast(t){var b=BADGES.filter(function(x){return x.id===t.id})[0];if(!b)return '';
- return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bt"><div class="in pop">'+badgeIcon(b,true,88)+'<div class="label">Nový odznak</div><h1 id="bt" style="font-size:26px;margin:0">'+esc(bnm(b).n)+'</h1><p style="margin:0;font-weight:600">'+esc(b.d)+'</p><p class="quip" style="margin:0">'+esc(bnm(b).l)+'</p><button class="btn solid" data-a="closeToast">Juchú</button></div></div>'}
+ return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bt"><div class="in pop">'+badgeIcon(b,true,88)+'<div class="label">Nový odznak</div><h1 id="bt" style="font-size:26px;margin:0">'+esc(bnm(b).n)+'</h1><p style="margin:0;font-weight:600">'+esc(b.d)+'</p>'+bxLine(b)+'<p class="quip" style="margin:0">'+esc(bnm(b).l)+'</p><button class="btn solid" data-a="closeToast">Juchú</button></div></div>'}
 
 function renderPzConfirm(){
  var late=new Date().getHours()>=16,an=view.pzcShown?'':' pop';view.pzcShown=true;
@@ -1278,7 +1282,7 @@ function renderRestore(){
 function renderTokInfo(){var tk=tokens(S),td=totalDone(S),nx=7-td%7;
  return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ti" data-a="tokClose"><div class="in pop"><span style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft,rgba(127,127,127,.12));color:var(--accent)">'+svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',34,2)+'</span><div class="label">Odpustenie</div><h1 id="ti" style="font-size:24px;margin:0">Máš '+tk+' '+plural(tk,'odpustenie','odpustenia','odpustení')+'</h1><p style="margin:0;line-height:1.5">Odpustenie zachráni tvoje dni v rade, keď jeden deň nevyjde. Jedno máš hneď na štarte a za každých 7 splnených dní pribudne ďalšie. Naraz môžeš mať najviac 3.</p><p class="small" style="margin:0">'+(tk>=TOK_MAX?'Viac ich naraz mať nemôžeš.':'Ďalšie pribudne o '+nx+' '+plural(nx,'splnený deň','splnené dni','splnených dní')+'.')+'</p><button class="btn" data-a="tokClose">Rozumiem</button></div></div>'}
 function renderBadgeInfo(){var b=BADGES.filter(function(x){return x.id===view.badge})[0];if(!b)return '';var d=badgeData(),on=S.badges&&S.badges[b.id],cur=Math.min(d[b.k]||0,b.t);
- return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bi" data-a="badgeClose"><div class="in pop">'+badgeIcon(b,!!on,80)+'<div class="label">'+esc(b.g)+'</div><h1 id="bi" style="font-size:24px;margin:0">'+esc(bnm(b).n)+'</h1><p style="margin:0;font-weight:600">'+esc(b.d)+'</p>'+(on?'<p class="small" style="margin:0">Získané '+fmtDay(on)+'</p><p class="quip" style="margin:0">'+esc(bnm(b).l)+'</p>':'<div style="width:100%"><div class="progress"><i style="width:'+Math.round(cur/b.t*100)+'%"></i></div><p class="small" style="margin:6px 0 0">'+cur+' z '+b.t+'</p></div>')+'<button class="btn" data-a="badgeClose">Zavrieť</button></div></div>'}
+ return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bi" data-a="badgeClose"><div class="in pop">'+badgeIcon(b,!!on,80)+'<div class="label">'+esc(b.g)+'</div><h1 id="bi" style="font-size:24px;margin:0">'+esc(bnm(b).n)+'</h1><p style="margin:0;font-weight:600">'+esc(b.d)+'</p>'+bxLine(b)+(on?'<p class="small" style="margin:0">Získané '+fmtDay(on)+'</p><p class="quip" style="margin:0">'+esc(bnm(b).l)+'</p>':'<div style="width:100%"><div class="progress"><i style="width:'+Math.round(cur/b.t*100)+'%"></i></div><p class="small" style="margin:6px 0 0">'+cur+' z '+b.t+'</p></div>')+'<button class="btn" data-a="badgeClose">Zavrieť</button></div></div>'}
 function renderBadgesSection(){
  var d=badgeData(),bs=S.badges||{},vis=BADGES.filter(function(b){return badgeVisible(b,d)}),earned=vis.filter(function(b){return bs[b.id]}).length;
  var stats=[[d.done,plural(d.done,'splnený deň','splnené dni','splnených dní')],[d.streak,'najviac dní v rade']];
@@ -1890,10 +1894,10 @@ document.addEventListener('click',function(ev){
   case 'dRename':S.dname='';commit();break;
   case 'dPow':S.dpow=v;if(view.toast&&view.toast.type==='phase')view.toast=null;commit();showBanner(DPOW[v].n+'!',DPOW[v].l);try{launchConfetti('happy')}catch(e){}break;
   case 'trainTr':if(S.trait!==v){S.trait=v;if(!S.traitStart)S.traitStart=todayKey();commit();showBanner('Posilňuješ: '+TR[v].n,'Každý splnený deň ju posilní.')}break;
-  case 'phaseClose':view.toast=null;render();try{launchConfetti('happy')}catch(e){}break;
+  case 'phaseClose':view.toast=null;render();try{launchConfetti('happy')}catch(e){}badgeQPop();break;
   case 'trainPw':if(S.train!==v){S.train=v;if(!S.trainStart)S.trainStart=todayKey();commit();showBanner('Trénuješ: '+POWER_NAME[v],'Každý splnený deň ju posilní.')}break;
-  case 'setTheme':var fromU=view.toast&&view.toast.type==='unlock';S.theme=v;view.toast=null;commit();if(fromU)setTimeout(function(){launchConfetti('happy')},60);break;
-  case 'closeToast':view.toast=null;render();break;
+  case 'setTheme':var fromU=view.toast&&view.toast.type==='unlock';S.theme=v;view.toast=null;commit();if(fromU)setTimeout(function(){launchConfetti('happy')},60);badgeQPop();break;
+  case 'closeToast':view.toast=null;render();badgeQPop();break;
   case 'badgeOpen':view.badge=id;render();break;
   case 'pauseOpen':view.pause=true;view.pauseShown=false;view.sheet=false;view.pauseSel=[];view.pauseLen=3;view.pauseExt=null;render();break;
   case 'pauseExtend':(function(){var T=todayKey(),cur=pauseFor(S,T),src=cur||pauseEndedYesterday(S,T);if(!src)return;var ids=activeGoals(S).map(function(g){return g.id});
